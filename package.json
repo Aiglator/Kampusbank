@@ -1,0 +1,45 @@
+{
+  "name": "kampusbank",
+  "version": "1.0.0",
+  "description": "Application web bancaire KampusBank - API Express + front React (EEMI)",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,client \"nodemon src/server.js\" \"npm --prefix client run dev\"",
+    "dev:api": "nodemon src/server.js",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "node src/server.js",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db execute --file prisma/seed.sql",
+    "db:reset": "prisma migrate reset --force && npm run db:seed",
+    "db:studio": "prisma studio"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aiglator/Kampusbank.git"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "csrf-sync": "^4.2.1",
+    "dotenv": "^18.0.3",
+    "express": "^5.2.1",
+    "express-mysql-session": "^3.0.3",
+    "express-rate-limit": "^8.7.0",
+    "express-session": "^1.19.0",
+    "helmet": "^8.3.0",
+    "morgan": "^1.12.1",
+    "mysql2": "^3.24.4",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.5",
+    "nodemon": "^3.1.14",
+    "prisma": "^7.10.0"
+  }
+}

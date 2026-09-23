@@ -1,0 +1,104 @@
+// =====================================================
+// KampusBank - Schéma de la base de données (MySQL 8.0.16+)
+// Prisma gère la création et les migrations.
+// Les requêtes de l'application passent par mysql2/promise.
+// =====================================================
+
+datasource db {
+  provider = "mysql"
+}
+
+// ---------------- Enums ----------------
+
+enum TypeCompte {
+  courant
+  livret_a
+  pel
+}
+
+enum StatutCompte {
+  actif
+  bloque
+}
+
+enum TypeTransaction {
+  depot
+  retrait
+  virement
+}
+
+// ---------------- users ----------------
+
+model User {
+  id          Int      @id @default(autoincrement()) @db.UnsignedInt
+  lastname    String   @db.VarChar(100)
+  firstname   String   @db.VarChar(100)
+  email       String   @unique @db.VarChar(254)
+  phone       String   @db.Char(10)
+  address     String   @db.VarChar(255)
+  postal_code String   @db.VarChar(10)
+  city        String   @db.VarChar(100)
+  birth_date  DateTime @db.Date
+  password    String   @db.VarChar(255)
+  admin       Boolean  @default(false)
+  created_at  DateTime @default(now()) @db.Timestamp(0)
+  // ON UPDATE CURRENT_TIMESTAMP ajouté dans extra.sql (les requêtes passent par mysql2)
+  updated_at  DateTime @default(now()) @db.Timestamp(0)
+
+  comptes ComptesBancaires[]
+
+  @@map("users")
+}
+
+// ---------------- comptes_bancaires ----------------
+
+model ComptesBancaires {
+  id                    Int          @id @default(autoincrement()) @db.UnsignedInt
+  reference_utilisateur Int          @db.UnsignedInt
+  iban                  String       @unique @db.VarChar(34)
+  type                  TypeCompte
+  balance               Decimal      @default(0) @db.Decimal(15, 2)
+  statut                StatutCompte @default(actif)
+  created_at            DateTime     @default(now()) @db.Timestamp(0)
+
+  // Supprimer un client supprime ses comptes (après confirmation côté admin)
+  user User @relation(fields: [reference_utilisateur], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  transactions_envoyees Transactions[] @relation("sender")
+  transactions_recues   Transactions[] @relation("receiver")
+
+  @@index([reference_utilisateur])
+  @@map("comptes_bancaires")
+}
+
+// ---------------- transactions ----------------
+
+model Transactions {
+  id                         Int             @id @default(autoincrement()) @db.UnsignedInt
+  comptes_bancaires_sender   Int?            @db.UnsignedInt
+  comptes_bancaires_receiver Int?            @db.UnsignedInt
+  type                       TypeTransaction
+  amount                     Decimal         @db.Decimal(15, 2)
+  label                      String?         @db.VarChar(255)
+  created_at                 DateTime        @default(now()) @db.Timestamp(0)
+
+  // SetNull : un compte à solde 0 peut être supprimé sans effacer l'historique de l'autre compte
+  sender   ComptesBancaires? @relation("sender", fields: [comptes_bancaires_sender], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  receiver ComptesBancaires? @relation("receiver", fields: [comptes_bancaires_receiver], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([comptes_bancaires_sender])
+  @@index([comptes_bancaires_receiver])
+  @@index([created_at])
+  @@map("transactions")
+}
+
+// ---------------- sessions (express-mysql-session) ----------------
+// Déclarée ici pour que Prisma ne détecte pas de "drift" et ne propose pas de reset.
+
+model Session {
+  session_id String  @id @db.VarChar(128)
+  expires    Int     @db.UnsignedInt
+  data       String? @db.MediumText
+
+  @@map("sessions")
+}

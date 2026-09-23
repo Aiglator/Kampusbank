@@ -40,27 +40,36 @@ Projet Node.js / Express (API) + React (front) — EEMI.
 ```bash
 git clone https://github.com/Aiglator/Kampusbank.git
 cd Kampusbank
-npm install
-npm install --prefix client
 cp .env.example .env
 ```
 
 Renseigner ensuite les identifiants MySQL dans `.env`.
 
-### Dépendances
-
-Back-end (racine) :
+### Back-end (racine du projet)
 
 ```bash
+# Initialiser le projet Node
+npm init -y
+npm pkg set type=module
+
+# Dépendances
 npm install express mysql2 express-session express-mysql-session bcrypt csrf-sync express-rate-limit zod helmet dotenv morgan
+
+# Dépendances de développement
 npm install -D nodemon prisma concurrently
 ```
 
-Front-end (`client/`, créé avec `npm create vite@latest client -- --template react`) :
+### Front-end (dossier `client/`)
 
 ```bash
+# Créer le projet React avec Vite
+npm create vite@latest client -- --template react
+
+# Installer les dépendances
 cd client
+npm install
 npm install react-router-dom bootstrap @fortawesome/fontawesome-free chart.js react-chartjs-2 gsap
+cd ..
 ```
 
 Proxy de développement dans `client/vite.config.js` :

@@ -68,7 +68,7 @@ cp .env.example .env
 cd ..
 ```
 
-Renseigner ensuite les identifiants MySQL dans `back/.env`.
+Renseigner ensuite les identifiants MySQL dans `back/.env.example`.
 
 Dans `back/tsconfig.json`, indiquer au minimum :
 

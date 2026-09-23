@@ -2,7 +2,7 @@
 
 Application web bancaire pour la banque fictive **KampusBank** : les clients gèrent leurs comptes et opérations en ligne, les administrateurs supervisent l'ensemble du système.
 
-Projet Node.js / Express (API) + React (front) — EEMI.
+Projet Node.js / Express (API, dossier `back/`) + React (dossier `front/`) — EEMI.
 
 ---
 
@@ -17,14 +17,15 @@ Projet Node.js / Express (API) + React (front) — EEMI.
 | Sécurité | bcrypt, express-session, csrf-sync, express-rate-limit, helmet, zod |
 
 **Répartition Prisma / mysql2**
-- **Prisma** définit le schéma (`prisma/schema.prisma`), crée la base et versionne les migrations.
+- **Prisma** définit le schéma (`back/prisma/schema.prisma`), crée la base et versionne les migrations.
 - **mysql2/promise** exécute toutes les requêtes de l'application, en requêtes préparées.
 
 **Répartition Express / React**
-- **Express** expose une API JSON sous `/api` et gère la session, l'authentification et les règles métier.
-- **React** (dossier `client/`, lancé avec Vite) affiche toutes les pages et appelle l'API avec `fetch`.
+- **`back/`** : Express expose une API JSON sous `/api` et gère la session, l'authentification et les règles métier.
+- **`front/`** : React (lancé avec Vite) affiche toutes les pages et appelle l'API avec `fetch`.
+- Chaque dossier a son propre `package.json` et ses propres dépendances.
 - En développement, Vite redirige `/api` vers Express (proxy) : front et API partagent la même origine, pas besoin de CORS.
-- En production, `npm run build` génère `client/dist/`, servi en statique par Express.
+- En production, `npm run build` dans `front/` génère `front/dist/`, servi en statique par Express.
 
 ---
 
@@ -40,14 +41,14 @@ Projet Node.js / Express (API) + React (front) — EEMI.
 ```bash
 git clone https://github.com/Aiglator/Kampusbank.git
 cd Kampusbank
-cp .env.example .env
 ```
 
-Renseigner ensuite les identifiants MySQL dans `.env`.
-
-### Back-end (racine du projet)
+### Back-end (dossier `back/`)
 
 ```bash
+mkdir back
+cd back
+
 # Initialiser le projet Node
 npm init -y
 npm pkg set type=module
@@ -56,23 +57,45 @@ npm pkg set type=module
 npm install express mysql2 express-session express-mysql-session bcrypt csrf-sync express-rate-limit zod helmet dotenv morgan
 
 # Dépendances de développement
-npm install -D nodemon prisma concurrently
+npm install -D nodemon prisma
+
+# Variables d'environnement
+cp .env.example .env
+cd ..
 ```
 
-### Front-end (dossier `client/`)
+Renseigner ensuite les identifiants MySQL dans `back/.env`.
+
+Scripts à ajouter dans `back/package.json` :
+
+```json
+{
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db execute --file prisma/seed.sql",
+    "db:reset": "prisma migrate reset --force && npm run db:seed",
+    "db:studio": "prisma studio"
+  }
+}
+```
+
+### Front-end (dossier `front/`)
 
 ```bash
 # Créer le projet React avec Vite
-npm create vite@latest client -- --template react
+npm create vite@latest front -- --template react
 
 # Installer les dépendances
-cd client
+cd front
 npm install
 npm install react-router-dom bootstrap @fortawesome/fontawesome-free chart.js react-chartjs-2 gsap
 cd ..
 ```
 
-Proxy de développement dans `client/vite.config.js` :
+Proxy de développement dans `front/vite.config.js` :
 
 ```js
 import { defineConfig } from "vite";
@@ -86,33 +109,17 @@ export default defineConfig({
 });
 ```
 
-### Scripts `package.json`
-
-```json
-{
-  "type": "module",
-  "scripts": {
-    "dev": "concurrently -n api,client \"nodemon src/server.js\" \"npm --prefix client run dev\"",
-    "dev:api": "nodemon src/server.js",
-    "dev:client": "npm --prefix client run dev",
-    "build": "npm --prefix client run build",
-    "start": "node src/server.js",
-    "db:migrate": "prisma migrate dev",
-    "db:deploy": "prisma migrate deploy",
-    "db:seed": "prisma db execute --file prisma/seed.sql",
-    "db:reset": "prisma migrate reset --force && npm run db:seed",
-    "db:studio": "prisma studio"
-  }
-}
-```
-
 ---
 
 ## Base de données
 
 ### Première création
 
+Toutes les commandes Prisma se lancent depuis `back/`.
+
 ```bash
+cd back
+
 # 1. Générer la migration initiale sans l'appliquer
 npx prisma migrate dev --name init --create-only
 
@@ -179,7 +186,17 @@ La suppression d'un compte (solde à 0) conserve l'historique : la référence a
 
 ## Lancement
 
+Dans deux terminaux :
+
 ```bash
+# Terminal 1 : API
+cd back
+npm run dev
+```
+
+```bash
+# Terminal 2 : front
+cd front
 npm run dev
 ```
 
@@ -189,8 +206,8 @@ npm run dev
 En production :
 
 ```bash
-npm run build
-npm start
+cd front && npm run build
+cd ../back && npm start
 ```
 
 L'application complète (front + API) est alors servie sur [http://localhost:3000](http://localhost:3000).
@@ -257,32 +274,34 @@ Chaque opération s'exécute dans une transaction SQL (`BEGIN` / `COMMIT` / `ROL
 
 ```
 Kampusbank/
-├── prisma/
-│   ├── schema.prisma        # schéma de la base
-│   ├── extra.sql            # CHECK + ON UPDATE à ajouter à la migration initiale
-│   ├── seed.sql             # données de test
-│   └── migrations/          # générées par Prisma
-├── client/                  # front React (Vite)
+├── back/                        # API Express
+│   ├── prisma/
+│   │   ├── schema.prisma        # schéma de la base
+│   │   ├── extra.sql            # CHECK + ON UPDATE à ajouter à la migration initiale
+│   │   ├── seed.sql             # données de test
+│   │   └── migrations/          # générées par Prisma
 │   ├── src/
-│   │   ├── api/             # appels fetch vers /api
-│   │   ├── components/      # composants réutilisables, ProtectedRoute, AdminRoute
-│   │   ├── pages/           # pages client et admin
-│   │   ├── App.jsx          # routes React Router
+│   │   ├── config/db.js         # pool mysql2
+│   │   ├── middlewares/         # auth, admin, csrf, rate limit, erreurs
+│   │   ├── routes/              # /api/auth, /api/comptes, /api/operations, /api/admin
+│   │   ├── controllers/
+│   │   ├── services/            # logique métier (IBAN, opérations)
+│   │   ├── validators/          # schémas zod
+│   │   ├── app.js
+│   │   └── server.js
+│   ├── prisma.config.js
+│   ├── .env.example
+│   └── package.json
+├── front/                       # front React (Vite)
+│   ├── src/
+│   │   ├── api/                 # appels fetch vers /api
+│   │   ├── components/          # composants réutilisables, ProtectedRoute, AdminRoute
+│   │   ├── pages/               # pages client et admin
+│   │   ├── App.jsx              # routes React Router
 │   │   └── main.jsx
 │   ├── index.html
 │   ├── vite.config.js
 │   └── package.json
-├── src/                     # API Express
-│   ├── config/db.js         # pool mysql2
-│   ├── middlewares/         # auth, admin, csrf, rate limit, erreurs
-│   ├── routes/              # /api/auth, /api/comptes, /api/operations, /api/admin
-│   ├── controllers/
-│   ├── services/            # logique métier (IBAN, opérations)
-│   ├── validators/          # schémas zod
-│   ├── app.js
-│   └── server.js
-├── prisma.config.js
-├── .env.example
 └── README.md
 ```
 
@@ -292,7 +311,7 @@ Kampusbank/
 
 | Livrable | Emplacement |
 |---|---|
-| Script SQL de création des tables | `prisma/migrations/<date>_init/migration.sql` |
-| Script SQL de données de test | `prisma/seed.sql` |
+| Script SQL de création des tables | `back/prisma/migrations/<date>_init/migration.sql` |
+| Script SQL de données de test | `back/prisma/seed.sql` |
 | Export de la base | `mysqldump -u root -p kampusbank > kampusbank.sql` |
 | Diagramme MCD / MLD | `docs/` |

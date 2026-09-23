@@ -2,7 +2,7 @@
 
 Application web bancaire pour la banque fictive **KampusBank** : les clients gèrent leurs comptes et opérations en ligne, les administrateurs supervisent l'ensemble du système.
 
-Projet Node.js / Express (API, dossier `back/`) + React (dossier `front/`) — EEMI.
+Projet TypeScript : Node.js / Express (API, dossier `back/`) + React (dossier `front/`) — EEMI.
 
 ---
 
@@ -10,7 +10,8 @@ Projet Node.js / Express (API, dossier `back/`) + React (dossier `front/`) — E
 
 | Couche | Technologies |
 |---|---|
-| Back-end | Node.js, Express 5 (API REST JSON) |
+| Langage | TypeScript (front et back) |
+| Back-end | Node.js, Express 5 (API REST JSON), tsx (exécution en dev) |
 | Base de données | MySQL 8, Prisma (schéma et migrations), mysql2/promise (requêtes) |
 | Front-end | React 19, Vite, React Router |
 | UI | Bootstrap 5, Font Awesome, Chart.js (react-chartjs-2), GSAP |
@@ -57,7 +58,10 @@ npm pkg set type=module
 npm install express mysql2 express-session express-mysql-session bcrypt csrf-sync express-rate-limit zod helmet dotenv morgan
 
 # Dépendances de développement
-npm install -D nodemon prisma
+npm install -D typescript tsx prisma @types/node @types/express @types/express-session @types/express-mysql-session @types/bcrypt @types/morgan
+
+# Configuration TypeScript (génère tsconfig.json)
+npx tsc --init
 
 # Variables d'environnement
 cp .env.example .env
@@ -66,13 +70,32 @@ cd ..
 
 Renseigner ensuite les identifiants MySQL dans `back/.env`.
 
+Dans `back/tsconfig.json`, indiquer au minimum :
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": "src",
+    "outDir": "dist",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}
+```
+
 Scripts à ajouter dans `back/package.json` :
 
 ```json
 {
   "scripts": {
-    "dev": "nodemon src/server.js",
-    "start": "node src/server.js",
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db execute --file prisma/seed.sql",
@@ -86,7 +109,7 @@ Scripts à ajouter dans `back/package.json` :
 
 ```bash
 # Créer le projet React avec Vite
-npm create vite@latest front -- --template react
+npm create vite@latest front -- --template react-ts
 
 # Installer les dépendances
 cd front
@@ -95,7 +118,7 @@ npm install react-router-dom bootstrap @fortawesome/fontawesome-free chart.js re
 cd ..
 ```
 
-Proxy de développement dans `front/vite.config.js` :
+Proxy de développement dans `front/vite.config.ts` :
 
 ```js
 import { defineConfig } from "vite";
@@ -207,7 +230,7 @@ En production :
 
 ```bash
 cd front && npm run build
-cd ../back && npm start
+cd ../back && npm run build && npm start
 ```
 
 L'application complète (front + API) est alors servie sur [http://localhost:3000](http://localhost:3000).
@@ -281,15 +304,17 @@ Kampusbank/
 │   │   ├── seed.sql             # données de test
 │   │   └── migrations/          # générées par Prisma
 │   ├── src/
-│   │   ├── config/db.js         # pool mysql2
+│   │   ├── config/db.ts         # pool mysql2
 │   │   ├── middlewares/         # auth, admin, csrf, rate limit, erreurs
 │   │   ├── routes/              # /api/auth, /api/comptes, /api/operations, /api/admin
 │   │   ├── controllers/
 │   │   ├── services/            # logique métier (IBAN, opérations)
 │   │   ├── validators/          # schémas zod
-│   │   ├── app.js
-│   │   └── server.js
-│   ├── prisma.config.js
+│   │   ├── app.ts
+│   │   └── server.ts
+│   ├── dist/                    # JS compilé (npm run build)
+│   ├── prisma.config.ts
+│   ├── tsconfig.json
 │   ├── .env.example
 │   └── package.json
 ├── front/                       # front React (Vite)
@@ -297,10 +322,11 @@ Kampusbank/
 │   │   ├── api/                 # appels fetch vers /api
 │   │   ├── components/          # composants réutilisables, ProtectedRoute, AdminRoute
 │   │   ├── pages/               # pages client et admin
-│   │   ├── App.jsx              # routes React Router
-│   │   └── main.jsx
+│   │   ├── App.tsx              # routes React Router
+│   │   └── main.tsx
 │   ├── index.html
-│   ├── vite.config.js
+│   ├── vite.config.ts
+│   ├── tsconfig.json
 │   └── package.json
 └── README.md
 ```

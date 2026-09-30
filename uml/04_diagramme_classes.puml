@@ -1,0 +1,186 @@
+@startuml KampusBank_Classes
+title KampusBank — Diagramme de classes
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+  ArrowColor #1F3A5F
+}
+
+package "Domaine" {
+
+  enum TypeCompte {
+    courant
+    livret_a
+    pel
+  }
+
+  enum StatutCompte {
+    actif
+    bloque
+  }
+
+  enum TypeTransaction {
+    depot
+    retrait
+    virement
+  }
+
+  class User <<users>> {
+    - id : number
+    - lastname : string
+    - firstname : string
+    - email : string
+    - phone : string
+    - address : string
+    - postal_code : string
+    - city : string
+    - birth_date : Date
+    - password : string
+    - admin : boolean
+    - created_at : Date
+    - updated_at : Date
+    + getNomComplet() : string
+    + verifierMotDePasse(mdp : string) : Promise<boolean>
+    + modifierProfil(data : ProfilDTO) : void
+    + estAdmin() : boolean
+  }
+
+  class ComptesBancaires <<comptes_bancaires>> {
+    - id : number
+    - reference_utilisateur : number
+    - iban : string
+    - type : TypeCompte
+    - balance : number
+    - statut : StatutCompte
+    - created_at : Date
+    + {static} MAX_RETRAIT : number = 1000
+    + {static} MONTANT_MIN : number = 1
+    + deposer(montant : number) : Transactions
+    + retirer(montant : number) : Transactions
+    + virerVers(dest : ComptesBancaires, montant : number, libelle? : string) : Transactions
+    + estActif() : boolean
+    + bloquer() : void
+    + debloquer() : void
+    + peutEtreSupprime() : boolean
+  }
+
+  class Transactions <<transactions>> {
+    - id : number
+    - comptes_bancaires_sender : number | null
+    - comptes_bancaires_receiver : number | null
+    - type : TypeTransaction
+    - amount : number
+    - label : string | null
+    - created_at : Date
+    + getSensPour(compteId : number) : "emis" | "recu"
+  }
+}
+
+package "Services" {
+
+  class AuthService {
+    + inscrire(data : InscriptionDTO) : Promise<User>
+    + connecter(email : string, mdp : string) : Promise<User>
+    + deconnecter(sessionId : string) : Promise<void>
+    - hasherMotDePasse(mdp : string) : Promise<string>
+  }
+
+  class CompteService {
+    + listerParUtilisateur(userId : number) : Promise<ComptesBancaires[]>
+    + getDetail(compteId : number, userId : number) : Promise<ComptesBancaires>
+    + ouvrir(userId : number, type : TypeCompte) : Promise<ComptesBancaires>
+    + supprimer(compteId : number, userId : number) : Promise<void>
+  }
+
+  class TransactionService {
+    + depot(compteId : number, montant : number) : Promise<Transactions>
+    + retrait(compteId : number, montant : number) : Promise<Transactions>
+    + virementInterne(srcId : number, destId : number, montant : number) : Promise<Transactions>
+    + virementIban(srcId : number, iban : string, montant : number, libelle? : string) : Promise<Transactions>
+    + historique(compteId : number) : Promise<Transactions[]>
+  }
+
+  class AdminService {
+    + listerClients() : Promise<User[]>
+    + rechercherClient(terme : string) : Promise<User[]>
+    + getDetailClient(userId : number) : Promise<User>
+    + modifierClient(userId : number, data : ProfilDTO) : Promise<User>
+    + supprimerClient(userId : number) : Promise<void>
+    + listerComptes() : Promise<ComptesBancaires[]>
+    + changerStatutCompte(compteId : number, statut : StatutCompte) : Promise<void>
+    + getStatistiques() : Promise<Statistiques>
+  }
+
+  class IbanGenerator <<utility>> {
+    + {static} generer() : string
+    + {static} estValide(iban : string) : boolean
+  }
+
+  class Validator <<utility>> {
+    + {static} email(v : string) : boolean
+    + {static} telephone(v : string) : boolean
+    + {static} motDePasse(v : string) : boolean
+    + {static} montant(v : number) : boolean
+  }
+
+  class Statistiques <<DTO>> {
+    + totalClients : number
+    + totalComptes : number
+    + sommeDepots : number
+  }
+}
+
+package "Middlewares" {
+  class AuthMiddleware {
+    + requireAuth(req, res, next) : void
+    + requireAdmin(req, res, next) : void
+  }
+  class CsrfMiddleware {
+    + verifierToken(req, res, next) : void
+  }
+  class SessionStore <<express-mysql-session>> {
+    - table : "sessions"
+    + get(sid : string) : Promise<SessionData>
+    + set(sid : string, data : SessionData) : Promise<void>
+    + destroy(sid : string) : Promise<void>
+  }
+  class RateLimiter {
+    - maxTentatives : number
+    - fenetreMs : number
+    + limiter(req, res, next) : void
+  }
+}
+
+' --- Associations du domaine
+User "1" *-- "0..*" ComptesBancaires : possède >
+ComptesBancaires "0..1" -- "0..*" Transactions : sender >
+ComptesBancaires "0..1" -- "0..*" Transactions : receiver >
+
+ComptesBancaires --> TypeCompte
+ComptesBancaires --> StatutCompte
+Transactions --> TypeTransaction
+
+' --- Dépendances des services
+AuthService ..> User
+AuthService ..> Validator
+AuthService ..> SessionStore
+CompteService ..> ComptesBancaires
+CompteService ..> IbanGenerator
+TransactionService ..> ComptesBancaires
+TransactionService ..> Transactions
+TransactionService ..> Validator
+AdminService ..> User
+AdminService ..> ComptesBancaires
+AdminService ..> Statistiques
+
+note bottom of ComptesBancaires
+  deposer / retirer / virerVers lèvent une erreur si :
+  - compte bloqué
+  - montant < 1 € ou > 2 décimales
+  - retrait > 1 000 € ou solde insuffisant
+  peutEtreSupprime() : balance === 0
+end note
+@enduml

@@ -152,9 +152,11 @@ npx prisma migrate dev --name init --create-only
 # 3. Créer la base, les tables et les contraintes
 npm run db:migrate
 
-# 4. Insérer les données de test
+# 4. Insérer les données de test (seed Prisma : back/prisma/seed.ts)
 npm run db:seed
 ```
+
+Le seed est réexécutable : il vide les tables puis réinsère 10 utilisateurs (1 admin, 9 clients), 16 comptes (courant, Livret A, PEL, dont 1 bloqué et 1 PEL à 0 €) et 39 transactions sur environ 3 mois. Chaque solde correspond exactement au cumul des transactions du compte. Le même jeu de données existe en SQL pur dans `prisma/seed.sql` (livrable).
 
 `prisma/extra.sql` ajoute ce que Prisma ne sait pas générer :
 - les contraintes `CHECK` (solde jamais négatif, montant minimum de 1 €) ;
@@ -359,7 +361,7 @@ Kampusbank/
 
 | Livrable | Emplacement |
 |---|---|
-| Script SQL de création des tables | `back/prisma/migrations/<date>_init/migration.sql` |
-| Script SQL de données de test | `back/prisma/seed.sql` |
+| Script SQL de création des tables | `database.sql` (autonome, sans Prisma) ou `prisma/migrations/<date>_init/migration.sql` |
+| Script SQL de données de test | `prisma/seed.sql` (équivalent Prisma : `back/prisma/seed.ts`) |
 | Export de la base | `mysqldump -u root -p kampusbank > kampusbank.sql` |
 | Diagrammes MCD / MLD / cas d'utilisation / classes | `uml/` |

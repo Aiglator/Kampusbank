@@ -4,6 +4,11 @@
 // Les requêtes de l'application passent par mysql2/promise.
 // =====================================================
 
+generator client {
+  provider = "prisma-client"
+  output   = "../back/src/generated/prisma"
+}
+
 datasource db {
   provider = "mysql"
 }

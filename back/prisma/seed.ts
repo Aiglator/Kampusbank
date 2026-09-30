@@ -21,8 +21,8 @@ import 'dotenv/config';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 import { PrismaClient } from '../src/generated/prisma/client.ts';
 
-const databaseUrl = process.env.DATABASE_URL;
-if (!databaseUrl) throw new Error('DATABASE_URL manquant dans .env');
+const databaseUrl = process.env.K_BACK_DATABASE_URL;
+if (!databaseUrl) throw new Error('K_BACK_DATABASE_URL manquant dans .env');
 
 // Le driver mariadb attend le schéma mariadb:// (compatible MySQL)
 const adapter = new PrismaMariaDb(databaseUrl.replace(/^mysql:/, 'mariadb:'));

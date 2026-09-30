@@ -1,0 +1,71 @@
+@startuml KampusBank_MCD
+title KampusBank — MCD (Merise)
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+  ArrowColor #1F3A5F
+}
+skinparam class<<association>> {
+  BackgroundColor #EAF2FB
+  BorderColor #1F3A5F
+}
+hide circle
+hide methods
+hide stereotype
+
+class "UTILISATEUR" as UTILISATEUR {
+  <u>id</u>
+  lastname
+  firstname
+  email
+  phone
+  address
+  postal_code
+  city
+  birth_date
+  password
+  admin
+  created_at
+  updated_at
+}
+
+class "COMPTE_BANCAIRE" as COMPTE {
+  <u>id</u>
+  iban
+  type
+  balance
+  statut
+  created_at
+}
+
+class "TRANSACTION" as TRANSACTION {
+  <u>id</u>
+  type
+  amount
+  label
+  created_at
+}
+
+class "POSSÉDER" as POSSEDER <<association>>
+class "ÉMETTRE" as EMETTRE <<association>>
+class "RECEVOIR" as RECEVOIR <<association>>
+
+UTILISATEUR "0,n" -right- POSSEDER
+POSSEDER -right- "1,1" COMPTE
+
+COMPTE "0,n" -- EMETTRE
+EMETTRE -- "0,1" TRANSACTION
+
+COMPTE "0,n" -- RECEVOIR
+RECEVOIR -- "0,1" TRANSACTION
+
+note bottom of TRANSACTION
+  Dépôt    : pas d'émetteur, 1 destinataire
+  Retrait  : 1 émetteur, pas de destinataire
+  Virement : 1 émetteur + 1 destinataire
+  (au moins l'un des deux est obligatoire)
+end note
+@enduml

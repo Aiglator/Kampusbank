@@ -68,6 +68,9 @@ web_modules/
 # dotenv environment variable files
 .env
 
+# Prisma Client généré (npx prisma generate)
+src/generated/
+
 # parcel-bundler cache (https://parceljs.org/)
 .cache
 .parcel-cache

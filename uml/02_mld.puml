@@ -1,0 +1,87 @@
+@startuml KampusBank_MLD
+title KampusBank — MLD (MySQL 8.0.16+)
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+  ArrowColor #1F3A5F
+}
+hide circle
+hide methods
+
+entity "users" as users {
+  **#id** : INT UNSIGNED <<PK, AI>>
+  --
+  lastname : VARCHAR(100) NOT NULL
+  firstname : VARCHAR(100) NOT NULL
+  email : VARCHAR(254) NOT NULL <<UNIQUE>>
+  phone : CHAR(10) NOT NULL
+  address : VARCHAR(255) NOT NULL
+  postal_code : VARCHAR(10) NOT NULL
+  city : VARCHAR(100) NOT NULL
+  birth_date : DATE NOT NULL
+  password : VARCHAR(255) NOT NULL <<hash>>
+  admin : BOOLEAN NOT NULL DEFAULT FALSE
+  created_at : TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+  updated_at : TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+}
+
+entity "comptes_bancaires" as comptes {
+  **#id** : INT UNSIGNED <<PK, AI>>
+  --
+  //reference_utilisateur// : INT UNSIGNED NOT NULL <<FK>>
+  iban : VARCHAR(34) NOT NULL <<UNIQUE>>
+  type : ENUM('courant','livret_a','pel') NOT NULL
+  balance : DECIMAL(15,2) NOT NULL DEFAULT 0.00
+  statut : ENUM('actif','bloque') NOT NULL DEFAULT 'actif'
+  created_at : TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+}
+
+entity "transactions" as transactions {
+  **#id** : INT UNSIGNED <<PK, AI>>
+  --
+  //comptes_bancaires_sender// : INT UNSIGNED NULL <<FK>>
+  //comptes_bancaires_receiver// : INT UNSIGNED NULL <<FK>>
+  type : ENUM('depot','retrait','virement') NOT NULL
+  amount : DECIMAL(15,2) NOT NULL
+  label : VARCHAR(255) NULL
+  created_at : TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+}
+
+entity "sessions" as sessions {
+  **#session_id** : VARCHAR(128) <<PK>>
+  --
+  expires : INT UNSIGNED NOT NULL
+  data : MEDIUMTEXT NULL
+}
+
+users ||--o{ comptes : "reference_utilisateur\nON DELETE CASCADE\nON UPDATE CASCADE"
+comptes |o--o{ transactions : "comptes_bancaires_sender\nON DELETE SET NULL"
+comptes |o--o{ transactions : "comptes_bancaires_receiver\nON DELETE SET NULL"
+
+note right of comptes
+  **Contraintes**
+  CHECK (balance >= 0)
+  iban : FR76-YBNKXXXX-XXXX-XXXX-XXXX-XXX
+  INDEX (reference_utilisateur)
+end note
+
+note right of transactions
+  **Contraintes**
+  CHECK (amount >= 1.00)
+  CHECK (comptes_bancaires_sender IS NOT NULL
+         OR comptes_bancaires_receiver IS NOT NULL)
+  depot    → sender NULL
+  retrait  → receiver NULL
+  virement → sender ≠ receiver, les deux NOT NULL
+  INDEX (sender), INDEX (receiver), INDEX (created_at)
+  "émis" / "reçu" = déduit du point de vue du compte consulté
+end note
+
+note right of sessions
+  Table technique express-mysql-session
+  (sans relation, hors MCD)
+end note
+@enduml

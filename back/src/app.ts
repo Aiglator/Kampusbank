@@ -7,7 +7,7 @@ import {PrismaMariaDb} from "@prisma/adapter-mariadb";
 dotenv.config({ path: '.env' });
 
 const env = z.object({
-    K_BACK_ENV: z.enum(['dev', 'prod']).default('dev'),
+    K_BACK_NODE_ENV: z.enum(['dev', 'prod']).default('dev'),
     K_BACK_PORT: z.coerce.number().int().positive().default(3000),
     K_BACK_DATABASE_URL: z.url(),
 }).parse(process.env); // crash when something missing
@@ -17,7 +17,7 @@ const prisma = new PrismaClient({ adapter: pool })
 
 const app: Express = express();
 
-if (env.K_BACK_ENV === "dev")
+if (env.K_BACK_NODE_ENV === "dev")
 {
     const { default: swaggerUi } = await import('swagger-ui-express');
     const { default: swaggerJsdoc } = await import('swagger-jsdoc');

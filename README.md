@@ -196,6 +196,19 @@ La suppression d'un compte (solde à 0) conserve l'historique : la référence a
 
 ---
 
+## Diagrammes UML
+
+Tous les diagrammes se trouvent dans le dossier [`uml/`](uml/) : les sources PlantUML (`.puml`) et leurs exports PNG.
+
+| Diagramme | Source PlantUML | Export PNG |
+|---|---|---|
+| MCD (modèle conceptuel de données) | [`uml/01_mcd.puml`](uml/01_mcd.puml) | [`uml/KampusBank_MCD.png`](uml/KampusBank_MCD.png) |
+| MLD (modèle logique de données) | [`uml/02_mld.puml`](uml/02_mld.puml) | [`uml/KampusBank_MLD.png`](uml/KampusBank_MLD.png) |
+| Cas d'utilisation | [`uml/03_cas_utilisation.puml`](uml/03_cas_utilisation.puml) | [`uml/KampusBank_CasUtilisation.png`](uml/KampusBank_CasUtilisation.png) |
+| Diagramme de classes | [`uml/04_diagramme_classes.puml`](uml/04_diagramme_classes.puml) | [`uml/KampusBank_Classes.png`](uml/KampusBank_Classes.png) |
+
+---
+
 ## Comptes de test
 
 | Rôle | Email | Mot de passe | Particularité |
@@ -328,6 +341,15 @@ Kampusbank/
 │   ├── vite.config.ts
 │   ├── tsconfig.json
 │   └── package.json
+├── uml/                         # diagrammes UML (sources .puml + exports .png)
+│   ├── 01_mcd.puml
+│   ├── 02_mld.puml
+│   ├── 03_cas_utilisation.puml
+│   ├── 04_diagramme_classes.puml
+│   ├── KampusBank_MCD.png
+│   ├── KampusBank_MLD.png
+│   ├── KampusBank_CasUtilisation.png
+│   └── KampusBank_Classes.png
 └── README.md
 ```
 
@@ -340,4 +362,4 @@ Kampusbank/
 | Script SQL de création des tables | `back/prisma/migrations/<date>_init/migration.sql` |
 | Script SQL de données de test | `back/prisma/seed.sql` |
 | Export de la base | `mysqldump -u root -p kampusbank > kampusbank.sql` |
-| Diagramme MCD / MLD | `docs/` |
+| Diagrammes MCD / MLD / cas d'utilisation / classes | `uml/` |

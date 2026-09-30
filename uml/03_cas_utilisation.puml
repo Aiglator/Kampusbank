@@ -1,0 +1,98 @@
+@startuml KampusBank_CasUtilisation
+title KampusBank — Diagramme de cas d'utilisation
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A5F
+  ArrowColor #1F3A5F
+}
+
+actor "Visiteur" as Visiteur
+actor "Client" as Client
+actor "Administrateur" as Admin
+
+rectangle "KampusBank" {
+
+  usecase "S'inscrire" as UC_Inscription
+  usecase "Se connecter" as UC_Connexion
+  usecase "Se déconnecter" as UC_Deconnexion
+  usecase "Limiter les tentatives\n(rate limiting)" as UC_RateLimit
+
+  package "Espace client" {
+    usecase "Consulter le tableau de bord" as UC_Dashboard
+    usecase "Modifier son profil" as UC_Profil
+    usecase "Lister ses comptes" as UC_ListeComptes
+    usecase "Voir le détail d'un compte" as UC_DetailCompte
+    usecase "Ouvrir un compte\n(courant, livret A, PEL)" as UC_CreerCompte
+    usecase "Générer l'IBAN" as UC_GenIban
+    usecase "Supprimer un compte" as UC_SupprCompte
+    usecase "Vérifier solde = 0 €" as UC_SoldeZero
+    usecase "Effectuer un dépôt" as UC_Depot
+    usecase "Effectuer un retrait" as UC_Retrait
+    usecase "Virement entre ses comptes" as UC_VirInterne
+    usecase "Virement vers un autre client\n(via IBAN)" as UC_VirExterne
+    usecase "Vérifier compte actif" as UC_CompteActif
+    usecase "Vérifier solde suffisant" as UC_SoldeSuffisant
+    usecase "Consulter l'historique" as UC_Historique
+  }
+
+  package "Espace administrateur" {
+    usecase "Lister les clients" as UC_ListeClients
+    usecase "Rechercher un client\n(nom, email, n° de compte)" as UC_Recherche
+    usecase "Voir le détail d'un client\net ses comptes" as UC_DetailClient
+    usecase "Modifier un client" as UC_ModifClient
+    usecase "Supprimer un client" as UC_SupprClient
+    usecase "Confirmer la suppression" as UC_Confirmer
+    usecase "Lister tous les comptes" as UC_ListeTousComptes
+    usecase "Bloquer / débloquer un compte" as UC_Bloquer
+    usecase "Consulter l'historique d'un compte" as UC_HistoAdmin
+    usecase "Consulter les statistiques" as UC_Stats
+  }
+}
+
+Visiteur --> UC_Inscription
+Client --> UC_Connexion
+Admin --> UC_Connexion
+UC_Connexion ..> UC_RateLimit : <<include>>
+
+Client --> UC_Deconnexion
+Client --> UC_Dashboard
+Client --> UC_Profil
+Client --> UC_ListeComptes
+Client --> UC_CreerCompte
+Client --> UC_SupprCompte
+Client --> UC_Depot
+Client --> UC_Retrait
+Client --> UC_VirInterne
+Client --> UC_VirExterne
+Client --> UC_Historique
+
+UC_DetailCompte .> UC_ListeComptes : <<extend>>
+UC_CreerCompte ..> UC_GenIban : <<include>>
+UC_SupprCompte ..> UC_SoldeZero : <<include>>
+
+UC_Depot ..> UC_CompteActif : <<include>>
+UC_Retrait ..> UC_CompteActif : <<include>>
+UC_Retrait ..> UC_SoldeSuffisant : <<include>>
+UC_VirInterne ..> UC_CompteActif : <<include>>
+UC_VirInterne ..> UC_SoldeSuffisant : <<include>>
+UC_VirExterne ..> UC_CompteActif : <<include>>
+UC_VirExterne ..> UC_SoldeSuffisant : <<include>>
+
+Admin --> UC_Deconnexion
+Admin --> UC_ListeClients
+Admin --> UC_Recherche
+Admin --> UC_DetailClient
+Admin --> UC_ModifClient
+Admin --> UC_SupprClient
+Admin --> UC_ListeTousComptes
+Admin --> UC_Bloquer
+Admin --> UC_HistoAdmin
+Admin --> UC_Stats
+
+UC_SupprClient ..> UC_Confirmer : <<include>>
+
+@enduml

@@ -1,6 +1,8 @@
 import express, { type Express, type Request, type Response } from 'express';
 import { z } from 'zod';
 import dotenv from 'dotenv';
+import {PrismaClient} from "@prisma/client/extension";
+import {PrismaMariaDb} from "@prisma/adapter-mariadb";
 
 dotenv.config({ path: '.env' });
 
@@ -9,6 +11,9 @@ const env = z.object({
     K_BACK_PORT: z.coerce.number().int().positive().default(3000),
     K_BACK_DATABASE_URL: z.url(),
 }).parse(process.env); // crash when something missing
+
+const pool = new PrismaMariaDb(env.K_BACK_DATABASE_URL)
+const prisma = new PrismaClient({ adapter: pool })
 
 const app: Express = express();
 

@@ -19,7 +19,7 @@
 
 import 'dotenv/config';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
-import { PrismaClient } from '../src/generated/prisma/client.ts';
+import { PrismaClient } from './generated/client';
 
 const databaseUrl = process.env.K_BACK_DATABASE_URL;
 if (!databaseUrl) throw new Error('K_BACK_DATABASE_URL manquant dans .env');
@@ -159,8 +159,11 @@ async function main() {
 }
 
 main()
-    .catch((error) => {
-        console.error(error);
-        process.exitCode = 1;
+    .then(async () => {
+        await prisma.$disconnect()
     })
-    .finally(() => prisma.$disconnect());
+    .catch(async (e) => {
+        console.error(e)
+        await prisma.$disconnect()
+        process.exit(1)
+    })

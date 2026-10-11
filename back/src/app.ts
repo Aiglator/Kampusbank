@@ -1,8 +1,10 @@
-import express, { type Express, type Request, type Response } from 'express';
+import express, { type Express } from 'express';
 import { z } from 'zod';
 import dotenv from 'dotenv';
-import {PrismaClient} from "@prisma/client/extension";
 import {PrismaMariaDb} from "@prisma/adapter-mariadb";
+import { PrismaClient } from './generated/client.ts';
+import { createRoutes } from "./routes/routes.ts";
+import { createServices } from "./services/services.ts";
 
 dotenv.config({ path: '.env' });
 
@@ -38,8 +40,8 @@ if (env.K_BACK_NODE_ENV === "dev")
     app.use('/swagger', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 }
 
-app.get('/', (_: Request, res: Response) => {
-    res.send('Hello World!');
-});
+const services = createServices(prisma)
+
+app.use('/api', createRoutes(services));
 
 app.listen(env.K_BACK_PORT);

@@ -2,7 +2,7 @@ import type {PrismaClient} from "@prisma/client/extension";
 import bcrypt from "bcrypt";
 import type {RegisterInput} from "../dto/user-dto.ts";
 
-class UserService {
+export class UserService {
     private prisma: PrismaClient;
 
     constructor(prisma : PrismaClient)

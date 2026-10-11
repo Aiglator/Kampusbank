@@ -30,6 +30,14 @@ export const CompteModel = {
         return comptes.map(serialize);
     },
 
+    async idsByUser(userId: number): Promise<number[]> {
+        const comptes = await prisma.comptesBancaires.findMany({
+            where: { reference_utilisateur: userId },
+            select: { id: true },
+        });
+        return comptes.map((compte) => compte.id);
+    },
+
     // Filtre aussi sur le propriétaire : un client ne voit jamais le compte d'un autre
     async findByIdForUser(id: number, userId: number): Promise<Compte | null> {
         const compte = await prisma.comptesBancaires.findFirst({

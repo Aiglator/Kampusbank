@@ -1,8 +1,10 @@
 import { Router } from 'express';
 import { CompteController } from '../controllers/compte.controller.ts';
+import { TransactionController } from '../controllers/transaction.controller.ts';
 import { isAuthenticated } from '../middlewares/auth.middleware.ts';
 import { validate } from '../middlewares/validate.middleware.ts';
 import { compteIdSchema, createCompteSchema } from '../validators/compte.validator.ts';
+import { historyQuerySchema } from '../validators/transaction.validator.ts';
 
 const router = Router();
 
@@ -69,5 +71,28 @@ router.post('/', validate(createCompteSchema), CompteController.create);
  */
 router.get('/:id', validate(compteIdSchema, 'params'), CompteController.show);
 router.delete('/:id', validate(compteIdSchema, 'params'), CompteController.remove);
+
+/**
+ * @openapi
+ * /api/comptes/{id}/transactions:
+ *   get:
+ *     tags: [Historique]
+ *     summary: Historique des transactions d'un compte (sens credit / debit par rapport à ce compte)
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: integer } }
+ *       - { in: query, name: page, schema: { type: integer, default: 1 } }
+ *       - { in: query, name: limit, schema: { type: integer, default: 20, maximum: 100 } }
+ *     responses:
+ *       200: { description: Le compte, ses transactions et la pagination }
+ *       400: { description: Identifiant ou pagination invalide }
+ *       401: { description: Non connecté }
+ *       404: { description: Compte introuvable }
+ */
+router.get(
+    '/:id/transactions',
+    validate(compteIdSchema, 'params'),
+    validate(historyQuerySchema, 'query'),
+    TransactionController.listForCompte,
+);
 
 export default router;

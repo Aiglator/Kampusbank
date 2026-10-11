@@ -3,6 +3,7 @@ import { AuthController } from '../controllers/auth.controller.ts';
 import authRoutes from './auth.routes.ts';
 import compteRoutes from './compte.routes.ts';
 import dashboardRoutes from './dashboard.routes.ts';
+import transactionRoutes from './transaction.routes.ts';
 
 const router = Router();
 
@@ -20,5 +21,6 @@ router.get('/csrf-token', AuthController.csrfToken);
 router.use('/auth', authRoutes);
 router.use('/dashboard', dashboardRoutes);
 router.use('/comptes', compteRoutes);
+router.use('/transactions', transactionRoutes);
 
 export default router;

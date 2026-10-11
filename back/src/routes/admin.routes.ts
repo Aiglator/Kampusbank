@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { ClientController } from '../controllers/client.controller.ts';
+import { StatsController } from '../controllers/stats.controller.ts';
 import { isAdmin } from '../middlewares/auth.middleware.ts';
 import { validate } from '../middlewares/validate.middleware.ts';
 import { clientListQuerySchema, deleteClientSchema, updateClientSchema } from '../validators/client.validator.ts';
@@ -83,5 +84,30 @@ router.get('/clients', validate(clientListQuerySchema, 'query'), ClientControlle
 router.get('/clients/:id', validate(idParamSchema, 'params'), ClientController.show);
 router.patch('/clients/:id', validate(idParamSchema, 'params'), validate(updateClientSchema), ClientController.update);
 router.delete('/clients/:id', validate(idParamSchema, 'params'), validate(deleteClientSchema), ClientController.remove);
+
+/**
+ * @openapi
+ * /api/admin/stats:
+ *   get:
+ *     tags: [Admin - Statistiques]
+ *     summary: Statistiques globales (pour les graphiques Chart.js)
+ *     description: "total_depots : somme des opérations de dépôt ; total_soldes : argent actuellement sur l'ensemble des comptes"
+ *     responses:
+ *       200:
+ *         description: Statistiques
+ *         content:
+ *           application/json:
+ *             example:
+ *               nb_clients: 9
+ *               nb_comptes: 16
+ *               total_depots: '25350.00'
+ *               nb_depots: 17
+ *               total_soldes: '21950.00'
+ *               comptes_par_type: [{ type: courant, nb: 9 }, { type: livret_a, nb: 4 }, { type: pel, nb: 3 }]
+ *               depots_par_mois: [{ month: '2026-09', total: '2300.00', nb: 2 }]
+ *       401: { description: Non connecté }
+ *       403: { description: Réservé aux administrateurs }
+ */
+router.get('/stats', StatsController.show);
 
 export default router;

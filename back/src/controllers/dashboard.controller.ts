@@ -21,11 +21,6 @@ export const DashboardController = {
             return;
         }
 
-        // Les montants Decimal sont renvoyés en chaîne ("1250.50") pour ne rien perdre en précision
-        res.json({
-            user,
-            comptes: comptes.map((compte) => ({ ...compte, balance: compte.balance.toFixed(2) })),
-            totalBalance,
-        });
+        res.json({ user, comptes, totalBalance });
     },
 };

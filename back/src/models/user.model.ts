@@ -2,7 +2,7 @@ import { prisma } from '../config/prisma.ts';
 import type { Prisma } from '../generated/prisma/client.ts';
 
 // Champs renvoyés au client : jamais le hash du mot de passe
-const publicFields = {
+export const publicFields = {
     id: true,
     lastname: true,
     firstname: true,

@@ -1,0 +1,87 @@
+import { Router } from 'express';
+import { ClientController } from '../controllers/client.controller.ts';
+import { isAdmin } from '../middlewares/auth.middleware.ts';
+import { validate } from '../middlewares/validate.middleware.ts';
+import { clientListQuerySchema, deleteClientSchema, updateClientSchema } from '../validators/client.validator.ts';
+import { idParamSchema } from '../validators/common.validator.ts';
+
+const router = Router();
+
+router.use(isAdmin);
+
+/**
+ * @openapi
+ * /api/admin/clients:
+ *   get:
+ *     tags: [Admin - Clients]
+ *     summary: Liste des clients, avec recherche par nom, prénom, email ou IBAN
+ *     parameters:
+ *       - { in: query, name: search, schema: { type: string }, description: "Plusieurs mots possibles, ex. « sophie martin » ou « 0002-0001 »" }
+ *       - { in: query, name: page, schema: { type: integer, default: 1 } }
+ *       - { in: query, name: limit, schema: { type: integer, default: 20, maximum: 100 } }
+ *     responses:
+ *       200: { description: "Clients (avec nb_comptes) et pagination" }
+ *       401: { description: Non connecté }
+ *       403: { description: Réservé aux administrateurs }
+ */
+router.get('/clients', validate(clientListQuerySchema, 'query'), ClientController.list);
+
+/**
+ * @openapi
+ * /api/admin/clients/{id}:
+ *   parameters:
+ *     - { in: path, name: id, required: true, schema: { type: integer } }
+ *   get:
+ *     tags: [Admin - Clients]
+ *     summary: Détail d'un client et de ses comptes
+ *     responses:
+ *       200: { description: Client, comptes et solde total }
+ *       404: { description: Client introuvable }
+ *   patch:
+ *     tags: [Admin - Clients]
+ *     summary: Modifier les informations d'un client (champs partiels, ni mot de passe ni rôle)
+ *     security: [{ csrf: [] }]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               lastname: { type: string }
+ *               firstname: { type: string }
+ *               email: { type: string }
+ *               phone: { type: string }
+ *               address: { type: string }
+ *               postal_code: { type: string }
+ *               city: { type: string }
+ *               birth_date: { type: string, format: date }
+ *           example: { city: Marseille, postal_code: '13001' }
+ *     responses:
+ *       200: { description: Client modifié }
+ *       400: { description: Données invalides }
+ *       404: { description: Client introuvable }
+ *       409: { description: Email déjà utilisé }
+ *   delete:
+ *     tags: [Admin - Clients]
+ *     summary: Supprimer un client et ses comptes (en deux temps)
+ *     description: Sans { confirm true }, renvoie 409 CONFIRMATION_REQUIRED avec le client, son nombre de comptes et son solde total. Avec { confirm true }, supprime.
+ *     security: [{ csrf: [] }]
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               confirm: { type: boolean }
+ *           example: { confirm: true }
+ *     responses:
+ *       204: { description: Client supprimé }
+ *       404: { description: Client introuvable }
+ *       409: { description: Confirmation requise }
+ */
+router.get('/clients/:id', validate(idParamSchema, 'params'), ClientController.show);
+router.patch('/clients/:id', validate(idParamSchema, 'params'), validate(updateClientSchema), ClientController.update);
+router.delete('/clients/:id', validate(idParamSchema, 'params'), validate(deleteClientSchema), ClientController.remove);
+
+export default router;

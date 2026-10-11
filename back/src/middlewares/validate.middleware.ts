@@ -7,9 +7,12 @@ export const validate = (schema: z.ZodType, source: 'body' | 'params' | 'query' 
         const result = schema.safeParse(req[source] ?? {});
 
         if (!result.success) {
+            const { formErrors, fieldErrors } = z.flattenError(result.error);
+
+            // formErrors : erreurs sur l'objet entier (ex. « Aucun champ à modifier »)
             res.status(400).json({
-                message: 'Données invalides',
-                errors: z.flattenError(result.error).fieldErrors,
+                message: formErrors[0] ?? 'Données invalides',
+                errors: fieldErrors,
             });
             return;
         }

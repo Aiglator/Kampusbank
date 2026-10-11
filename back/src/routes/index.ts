@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { AuthController } from '../controllers/auth.controller.ts';
+import adminRoutes from './admin.routes.ts';
 import authRoutes from './auth.routes.ts';
 import compteRoutes from './compte.routes.ts';
 import dashboardRoutes from './dashboard.routes.ts';
@@ -22,5 +23,6 @@ router.use('/auth', authRoutes);
 router.use('/dashboard', dashboardRoutes);
 router.use('/comptes', compteRoutes);
 router.use('/transactions', transactionRoutes);
+router.use('/admin', adminRoutes);
 
 export default router;

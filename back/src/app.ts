@@ -1,18 +1,21 @@
-import express, { type Express, type Request, type Response } from 'express';
-import { z } from 'zod';
-import dotenv from 'dotenv';
+import express, { type Express } from 'express';
+import helmet from 'helmet';
+import { env } from './config/env.ts';
+import { sessionMiddleware } from './config/session.ts';
+import { csrfSynchronisedProtection } from './middlewares/csrf.middleware.ts';
+import { errorHandler, notFound } from './middlewares/error.middleware.ts';
+import apiRoutes from './routes/index.ts';
 
-dotenv.config({ path: '.env' });
+export const app: Express = express();
 
-const env = z.object({
-    K_BACK_NODE_ENV: z.enum(['dev', 'prod']).default('dev'),
-    K_BACK_PORT: z.coerce.number().int().positive().default(3000),
-    K_BACK_DATABASE_URL: z.url(),
-}).parse(process.env); // crash when something missing
+if (env.K_BACK_NODE_ENV === 'prod') {
+    app.set('trust proxy', 1); // cookie secure derrière un reverse proxy
+}
 
-const app: Express = express();
+app.use(helmet());
+app.use(express.json({ limit: '10kb' }));
 
-if (env.K_BACK_NODE_ENV === "dev")
+if (env.K_BACK_NODE_ENV === 'dev')
 {
     const { default: swaggerUi } = await import('swagger-ui-express');
     const { default: swaggerJsdoc } = await import('swagger-jsdoc');
@@ -24,8 +27,13 @@ if (env.K_BACK_NODE_ENV === "dev")
                 title: 'Kampusbank API',
                 version: '1.0.0',
             },
+            components: {
+                securitySchemes: {
+                    csrf: { type: 'apiKey', in: 'header', name: 'x-csrf-token' },
+                },
+            },
         },
-        apis: ['./src/routes*.ts'],
+        apis: ['./src/routes/*.ts'],
     };
 
     const swaggerSpec = swaggerJsdoc(options);
@@ -33,8 +41,7 @@ if (env.K_BACK_NODE_ENV === "dev")
     app.use('/swagger', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 }
 
-app.get('/', (_: Request, res: Response) => {
-    res.send('Hello World!');
-});
+app.use('/api', sessionMiddleware, csrfSynchronisedProtection, apiRoutes);
 
-app.listen(env.K_BACK_PORT);
+app.use(notFound);
+app.use(errorHandler);

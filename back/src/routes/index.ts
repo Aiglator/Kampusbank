@@ -1,0 +1,20 @@
+import { Router } from 'express';
+import { AuthController } from '../controllers/auth.controller.ts';
+import authRoutes from './auth.routes.ts';
+
+const router = Router();
+
+/**
+ * @openapi
+ * /api/csrf-token:
+ *   get:
+ *     tags: [Auth]
+ *     summary: Jeton CSRF à envoyer dans l'en-tête x-csrf-token des requêtes POST / PUT / PATCH / DELETE
+ *     responses:
+ *       200: { description: Jeton CSRF de la session }
+ */
+router.get('/csrf-token', AuthController.csrfToken);
+
+router.use('/auth', authRoutes);
+
+export default router;

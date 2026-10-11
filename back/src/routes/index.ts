@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { AuthController } from '../controllers/auth.controller.ts';
 import authRoutes from './auth.routes.ts';
+import dashboardRoutes from './dashboard.routes.ts';
 
 const router = Router();
 
@@ -16,5 +17,6 @@ const router = Router();
 router.get('/csrf-token', AuthController.csrfToken);
 
 router.use('/auth', authRoutes);
+router.use('/dashboard', dashboardRoutes);
 
 export default router;

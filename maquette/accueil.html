@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accueil — KampusBank</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <nav aria-label="Navigation principale">
+    <a class="brand" href="accueil.html"><img src="assets/logo.svg" alt="">KampusBank</a>
+    <div class="tabs-wrap"><div class="tabs">
+      <a href="accueil.html" aria-current="page">Accueil</a>
+      <a href="compte.html">Comptes</a>
+      <a href="virement.html">Virements</a>
+      <a href="compte.html#historique">Historique</a>
+    </div></div>
+    <div class="top-actions">
+      <a class="avatar" href="profil.html" aria-label="Mon profil" id="avatar"></a>
+      <button class="icon-btn" type="button" data-logout aria-label="Se déconnecter"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/></svg></button>
+    </div>
+  </nav>
+</header>
+<main class="page">
+  <h1 class="page-title" id="greeting">Bonjour</h1>
+  <div id="flash" hidden></div>
+  <section class="card" aria-labelledby="solde" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px;">
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <h2 id="solde" class="muted" style="font-size: 15px; font-weight: 500;">Solde total</h2>
+      <div class="amount-xl" id="total">—</div>
+      <span class="pos" style="font-weight: 600;" id="month-in"></span>
+    </div>
+    <div class="actions-round">
+      <a href="virement.html?type=depot"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Déposer</a>
+      <a href="virement.html?type=retrait"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></span>Retirer</a>
+      <a href="virement.html"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>Virer</a>
+      <a href="compte.html#ouvrir"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></span>Nouveau</a>
+    </div>
+  </section>
+  <section aria-labelledby="comptes" style="display: flex; flex-direction: column; gap: 16px;">
+    <div style="display: flex; justify-content: space-between; align-items: baseline;"><h2 id="comptes" class="section-title">Mes comptes</h2><a href="compte.html#ouvrir" style="font-weight: 600;">Ouvrir un compte</a></div>
+    <div class="grid-cards" id="accounts"><p class="loading">Chargement…</p></div>
+  </section>
+  <div class="row">
+    <section class="card flush grow" aria-labelledby="ops">
+      <div class="card-head"><h2 id="ops">Opérations récentes</h2><a href="compte.html#historique" style="font-weight: 600;">Tout voir</a></div>
+      <div id="recent"><p class="loading">Chargement…</p></div>
+    </section>
+    <aside class="side">
+      <section class="card" id="profil" aria-labelledby="prof" style="display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline;"><h2 id="prof" style="font-size: 17px;">Profil</h2><a href="profil.html" style="font-weight: 600;">Modifier</a></div>
+        <div><div class="hint">E-mail</div><span id="p-email"></span></div>
+        <div><div class="hint">Téléphone</div><span id="p-phone"></span></div>
+        <div><div class="hint">Adresse</div><span id="p-address"></span></div>
+        <div><div class="hint">Date de naissance</div><span id="p-birth"></span></div>
+      </section>
+    </aside>
+  </div>
+</main>
+<script type="module" src="assets/js/pages/accueil.js"></script>
+</body>
+</html>

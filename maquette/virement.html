@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nouvelle opération — KampusBank</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body style="background: var(--paper);">
+<header class="topbar">
+  <nav aria-label="Opération">
+    <a class="icon-btn" href="accueil.html" aria-label="Fermer et revenir à l'accueil"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+    <span style="font-weight: 700; font-size: 17px;">Nouvelle opération</span>
+  </nav>
+</header>
+<main class="page narrow" style="max-width: 600px;">
+  <form class="form" id="op" novalidate>
+    <div class="segmented" role="group" aria-label="Type d'opération">
+      <button type="button" aria-pressed="false" data-t="depot">Dépôt</button>
+      <button type="button" aria-pressed="false" data-t="retrait">Retrait</button>
+      <button type="button" aria-pressed="false" data-t="interne">Entre mes comptes</button>
+      <button type="button" aria-pressed="true" data-t="iban">Vers un IBAN</button>
+    </div>
+    <div class="field" style="align-items: center; padding: 24px 0;">
+      <label for="amount">Montant</label>
+      <div style="display: flex; align-items: baseline; gap: 6px;">
+        <input id="amount" name="amount" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-describedby="m-hint" style="width: 6ch; border: 0; text-align: right; font: 700 64px var(--font); letter-spacing: -0.04em; color: var(--ink);">
+        <span style="font-size: 40px; font-weight: 700; color: var(--ink-2);" aria-hidden="true">€</span>
+      </div>
+      <span class="hint" id="m-hint">Minimum 1,00 €</span>
+    </div>
+    <div id="msg" hidden></div>
+    <div class="field"><label for="source" id="source-label">Compte à débiter</label><select class="input" id="source" name="source"></select></div>
+    <div class="field" data-for="interne"><label for="dest">Compte à créditer</label><select class="input" id="dest" name="dest"></select></div>
+    <div class="field" data-for="iban">
+      <label for="iban">IBAN du bénéficiaire</label>
+      <input class="input mono" id="iban" name="iban" placeholder="FR76-YBNK-XXXX-XXXX-XXXX-XXXX-XXX" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field" data-for="interne iban depot retrait"><label for="label">Libellé (facultatif)</label><input class="input" id="label" name="label" maxlength="255"></div>
+    <p class="hint" id="after"></p>
+    <button class="btn btn-primary lg" type="submit" id="go">Confirmer</button>
+  </form>
+</main>
+<script type="module" src="assets/js/pages/virement.js"></script>
+</body>
+</html>

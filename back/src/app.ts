@@ -1,3 +1,4 @@
+import path from 'node:path';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import { env } from './config/env.ts';
@@ -12,8 +13,18 @@ if (env.K_BACK_NODE_ENV === 'prod') {
     app.set('trust proxy', 1); // cookie secure derrière un reverse proxy
 }
 
-app.use(helmet());
+app.use(helmet({
+    contentSecurityPolicy: {
+        directives: {
+            // En local (http://localhost) on ne force pas le passage en https
+            upgradeInsecureRequests: env.K_BACK_NODE_ENV === 'prod' ? [] : null,
+        },
+    },
+}));
 app.use(express.json({ limit: '10kb' }));
+
+// Front (HTML / CSS / JS) servi sur la même origine que l'API : cookie de session et jeton CSRF sans CORS
+app.use(express.static(path.resolve(import.meta.dirname, '../../maquette'), { extensions: ['html'] }));
 
 if (env.K_BACK_NODE_ENV === 'dev')
 {

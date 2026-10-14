@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inscription — KampusBank</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="auth">
+  <a class="brand" href="index.html"><img src="assets/logo.svg" alt="">KampusBank</a>
+  <main style="max-width: 560px;">
+    <h1>Ouvrez votre compte.</h1>
+    <form class="card form" id="register" novalidate>
+      <div id="msg" hidden></div>
+      <div class="fields">
+        <div class="field"><label for="firstname">Prénom</label><input class="input" id="firstname" name="firstname" autocomplete="given-name" required></div>
+        <div class="field"><label for="lastname">Nom</label><input class="input" id="lastname" name="lastname" autocomplete="family-name" required></div>
+        <div class="field full"><label for="email">E-mail</label><input class="input" id="email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field">
+          <label for="phone">Téléphone</label>
+          <input class="input" id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" aria-describedby="phone-hint" required>
+          <span class="hint" id="phone-hint">10 chiffres, sans espaces</span>
+        </div>
+        <div class="field"><label for="birth_date">Date de naissance</label><input class="input" id="birth_date" name="birth_date" type="date" autocomplete="bday" required></div>
+        <div class="field full"><label for="address">Adresse</label><input class="input" id="address" name="address" autocomplete="address-line1" required></div>
+        <div class="field"><label for="postal_code">Code postal</label><input class="input" id="postal_code" name="postal_code" inputmode="numeric" autocomplete="postal-code" required></div>
+        <div class="field"><label for="city">Ville</label><input class="input" id="city" name="city" autocomplete="address-level2" required></div>
+        <div class="field full"><label for="password">Mot de passe</label><input class="input" id="password" name="password" type="password" autocomplete="new-password" aria-describedby="rules" required></div>
+      </div>
+      <ul class="rules" id="rules">
+        <li data-rule="len">8 caractères minimum</li>
+        <li data-rule="maj">Une majuscule</li>
+        <li data-rule="num">Un chiffre</li>
+      </ul>
+      <button class="btn btn-primary lg" type="submit">Créer mon compte</button>
+    </form>
+    <p class="foot">Déjà client ? <a href="index.html">Se connecter</a></p>
+  </main>
+</div>
+<script type="module" src="assets/js/pages/inscription.js"></script>
+</body>
+</html>

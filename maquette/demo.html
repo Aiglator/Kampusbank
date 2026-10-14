@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démo — KampusBank</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .hero { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; }
+  .hero img { width: 96px; height: 96px; }
+  .hero h1 { font-size: clamp(36px, 6vw, 56px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; }
+  .steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 16px; }
+  .step { counter-increment: s; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px 18px; }
+  .step::before { content: counter(s); grid-row: span 3; width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; }
+  .step h3 { font-size: 18px; font-weight: 700; }
+  .say { color: var(--ink-2); }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip { height: 28px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 14px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .chip.api { background: var(--pos-soft); color: var(--pos); }
+  .chip.todo { background: var(--warn-soft); color: var(--warn-ink); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 12px; }
+  .swatch { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .swatch span { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); }
+  td code { font-family: var(--mono); font-size: 13px; }
+  @media print { .links, .no-print { display: none; } .card { break-inside: avoid; } body { background: #fff; } }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <section class="hero">
+    <img src="assets/logo.svg" alt="Logo KampusBank">
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <p class="muted" style="font-weight: 600;">Projet Node.js / Express · EEMI</p>
+      <h1>KampusBank</h1>
+      <p class="muted" style="font-size: 18px;">Une banque en ligne simple comme une néobanque, lisible par tous.</p>
+    </div>
+  </section>
+
+  <div class="msg info no-print">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+    <span><strong>Application branchée sur l'API.</strong> Toutes les données viennent de la base MySQL via Express. Lancement : <span class="mono">cd back</span> puis <span class="mono">npm run dev</span>, et ouvrir <span class="mono">http://localhost:3000/demo.html</span>.</span>
+  </div>
+
+  <section class="card" aria-labelledby="comptes-test">
+    <h2 id="comptes-test" class="section-title" style="margin-bottom: 12px;">Comptes de test (données du seed)</h2>
+    <div class="test-accounts">
+      <p><strong>Client :</strong> <code>sophie.martin@mail.fr</code> / <code>Password123</code> — compte courant et Livret A</p>
+      <p><strong>Client avec compte bloqué :</strong> <code>emma.petit@mail.fr</code> / <code>Password123</code></p>
+      <p><strong>Client avec un PEL à 0 € (fermeture) :</strong> <code>lucas.bernard@mail.fr</code> / <code>Password123</code></p>
+      <p><strong>Administrateur :</strong> <code>admin@kampusbank.fr</code> / <code>Admin1234</code></p>
+      <p class="hint">Une seule session par navigateur : pour montrer client et admin en parallèle, ouvrez l'admin dans une fenêtre privée. Remettre les données à zéro : <code>npx prisma db seed</code> dans <code>back/</code>.</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="parti">
+    <h2 id="parti" class="section-title" style="margin-bottom: 16px;">Parti pris de design</h2>
+    <div class="grid-cards">
+      <div><h3 style="font-size: 16px;">Néobanque</h3><p class="muted">Inspiré de Revolut, Qonto, Wise : le solde d'abord, des actions rondes, des listes groupées par jour.</p></div>
+      <div><h3 style="font-size: 16px;">Précision Linear</h3><p class="muted">Une barre d'onglets, des grilles nettes, aucun effet décoratif. Le logo : un K en trois formes géométriques.</p></div>
+      <div><h3 style="font-size: 16px;">Simplicité Notion</h3><p class="muted">Chaque message = une icône, une phrase en gras, une explication. Pas de jargon.</p></div>
+      <div><h3 style="font-size: 16px;">Accessibilité AAA</h3><p class="muted">Textes à 7:1 de contraste minimum, cibles de 44 px, focus clavier visible, montants signés « + / − » (pas seulement en couleur).</p></div>
+    </div>
+    <div class="swatches" style="margin-top: 20px;">
+      <div class="swatch"><span style="background: #0b0b0f;"></span><span class="mono">#0B0B0F encre</span></div>
+      <div class="swatch"><span style="background: #3a2be0;"></span><span class="mono">#3A2BE0 indigo</span></div>
+      <div class="swatch"><span style="background: #075c34;"></span><span class="mono">#075C34 entrées</span></div>
+      <div class="swatch"><span style="background: #a3121f;"></span><span class="mono">#A3121F erreurs</span></div>
+      <div class="swatch"><span style="background: #f4f5f7;"></span><span class="mono">#F4F5F7 fond</span></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="parcours">
+    <h2 id="parcours" class="section-title" style="margin-bottom: 20px;">Parcours de démonstration · ~5 min</h2>
+    <ol class="steps">
+      <li class="step">
+        <h3>Inscription</h3>
+        <p class="say">« Le client crée son compte. Les règles du mot de passe (8 caractères, 1 majuscule, 1 chiffre) se cochent pendant la saisie. Le téléphone doit avoir 10 chiffres. »</p>
+        <div class="links"><a class="btn sm btn-ghost" href="inscription.html" target="_blank">Ouvrir l'inscription</a></div>
+      </li>
+      <li class="step">
+        <h3>Connexion et limitation des essais</h3>
+        <p class="say">« Un mauvais mot de passe est refusé. Au-delà de 10 essais en 15 minutes, la connexion est bloquée : c'est le rate limiting. Les mots de passe sont hachés avec bcrypt et chaque formulaire envoie un jeton CSRF. »</p>
+        <div class="links"><a class="btn sm btn-ghost" href="index.html" target="_blank">Ouvrir la connexion</a></div>
+      </li>
+      <li class="step">
+        <h3>Tableau de bord</h3>
+        <p class="say">« Le solde total, les comptes avec leur IBAN au format FR76-YBNK, les dernières opérations groupées par jour et les informations personnelles, modifiables depuis le profil. »</p>
+        <div class="links"><a class="btn sm btn-ghost" href="accueil.html" target="_blank">Ouvrir l'accueil</a><a class="btn sm btn-ghost" href="profil.html" target="_blank">Modifier le profil</a></div>
+      </li>
+      <li class="step">
+        <h3>Détail d'un compte</h3>
+        <p class="say">« Solde, type, IBAN, date de création, historique filtrable. On peut ouvrir un Livret A ou un PEL. La fermeture est refusée tant que le solde n'est pas à 0,00 €. »</p>
+        <div class="links"><a class="btn sm btn-ghost" href="compte.html" target="_blank">Ouvrir le compte</a></div>
+      </li>
+      <li class="step">
+        <h3>Opérations et règles de gestion</h3>
+        <p class="say">« Dépôt, retrait, virement interne ou vers un IBAN. Essayez : 0,50 € → minimum 1 € ; retrait de 1 500 € → plafond 1 000 € ; virement de 3 000 € → solde insuffisant ; 12,345 → 2 décimales max. Les mêmes règles sont revérifiées par le serveur, dans une transaction SQL. Virement vers Lucas : <span class="mono">FR76-YBNK-0003-0002-0000-0000-004</span>. »</p>
+        <div class="links"><a class="btn sm btn-ghost" href="virement.html?type=retrait" target="_blank">Tester un retrait</a><a class="btn sm btn-ghost" href="virement.html" target="_blank">Tester un virement IBAN</a></div>
+      </li>
+      <li class="step">
+        <h3>Espace administrateur</h3>
+        <p class="say">« Connexion séparée. Statistiques (clients, comptes, somme des dépôts) puis recherche d'un client par nom, e-mail ou numéro de compte : tapez “lucas” ou “0004-0001”. »</p>
+        <div class="links"><a class="btn sm btn-ghost" href="admin-connexion.html" target="_blank">Connexion admin</a><a class="btn sm btn-ghost" href="admin.html" target="_blank">Clients & stats</a></div>
+      </li>
+      <li class="step">
+        <h3>Gérer un client</h3>
+        <p class="say">« Fiche du client et ses comptes, modification de ses informations, blocage d'un compte. La suppression demande de taper SUPPRIMER : impossible de supprimer par erreur. »</p>
+        <div class="links"><a class="btn sm btn-ghost" href="admin-client.html?id=3" target="_blank">Fiche de Lucas</a><a class="btn sm btn-ghost" href="admin-modifier.html?id=3" target="_blank">Modifier</a><a class="btn sm btn-ghost" href="admin-comptes.html" target="_blank">Tous les comptes</a><a class="btn sm btn-ghost" href="admin-historique.html?id=4" target="_blank">Historique d'un compte</a></div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="card flush" aria-labelledby="couv">
+    <div class="card-head"><h2 id="couv">Couverture du cahier des charges</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Exigence</th><th scope="col">Écran</th></tr></thead>
+        <tbody>
+          <tr><td>Inscription</td><td><a href="inscription.html">Inscription</a></td></tr>
+          <tr><td>Connexion, blocage après plusieurs essais</td><td><a href="index.html?erreur">Connexion</a></td></tr>
+          <tr><td>Déconnexion</td><td>Bouton en haut à droite de chaque écran</td></tr>
+          <tr><td>Tableau de bord : infos personnelles et comptes</td><td><a href="accueil.html">Accueil</a></td></tr>
+          <tr><td>Modifier son profil</td><td><a href="profil.html">Profil</a></td></tr>
+          <tr><td>Voir le détail d'un compte, en créer, en supprimer (solde à 0)</td><td><a href="compte.html">Compte</a></td></tr>
+          <tr><td>Dépôt, retrait, virement entre ses comptes et vers un IBAN</td><td><a href="virement.html">Opération</a></td></tr>
+          <tr><td>Historique des transactions</td><td><a href="compte.html#historique">Compte</a></td></tr>
+          <tr><td>Admin : connexion</td><td><a href="admin-connexion.html">Connexion admin</a></td></tr>
+          <tr><td>Admin : lister et rechercher les clients, statistiques</td><td><a href="admin.html">Clients</a></td></tr>
+          <tr><td>Admin : détail d'un client et ses comptes</td><td><a href="admin-client.html">Fiche client</a></td></tr>
+          <tr><td>Admin : modifier un client</td><td><a href="admin-modifier.html">Modifier</a></td></tr>
+          <tr><td>Admin : supprimer un client avec confirmation</td><td><a href="admin-client.html">Fiche client → Supprimer</a></td></tr>
+          <tr><td>Admin : lister les comptes, bloquer / débloquer</td><td><a href="admin-comptes.html">Comptes</a></td></tr>
+          <tr><td>Admin : historique d'un compte</td><td><a href="admin-historique.html">Historique</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="secu">
+    <h2 id="secu" class="section-title" style="margin-bottom: 12px;">Règles de gestion visibles dans la maquette</h2>
+    <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px;">
+      <li>IBAN au format <span class="mono">FR76-YBNK-XXXX-XXXX-XXXX-XXXX-XXX</span>.</li>
+      <li>Mot de passe : 8 caractères, 1 majuscule, 1 chiffre (vérifié pendant la saisie).</li>
+      <li>Téléphone : 10 chiffres. E-mail au bon format.</li>
+      <li>Montants : minimum 1 €, 2 décimales maximum ; retrait plafonné à 1 000 € ; solde suffisant obligatoire.</li>
+      <li>Compte supprimable uniquement à 0,00 € ; compte bloqué = aucune opération.</li>
+      <li>Connexion bloquée temporairement après plusieurs essais ratés.</li>
+    </ul>
+  </section>
+
+  <p class="hint" style="text-align: center;">Imprimable : Ctrl + P pour une version papier de ce récapitulatif.</p>
+</main>
+</body>
+</html>

@@ -1,28 +1,18 @@
 import type { Request, Response } from 'express';
-import { CompteModel } from '../models/compte.model.ts';
-import { OperationModel } from '../models/operation.model.ts';
+import { OperationService } from '../services/operation.service.ts';
 import type { DepositInput, TransferInput, WithdrawInput } from '../validators/operation.validator.ts';
 
 // Chaque opération renvoie le compte du client mis à jour (nouveau solde)
 export const OperationController = {
     async deposit(req: Request, res: Response) {
-        const data = req.body as DepositInput;
-        await OperationModel.deposit(req.session.userId!, data);
-
-        res.status(201).json({ compte: await CompteModel.findByIdForUser(data.compte_id, req.session.userId!) });
+        res.status(201).json({ compte: await OperationService.deposit(req.session.userId!, req.body as DepositInput) });
     },
 
     async withdraw(req: Request, res: Response) {
-        const data = req.body as WithdrawInput;
-        await OperationModel.withdraw(req.session.userId!, data);
-
-        res.status(201).json({ compte: await CompteModel.findByIdForUser(data.compte_id, req.session.userId!) });
+        res.status(201).json({ compte: await OperationService.withdraw(req.session.userId!, req.body as WithdrawInput) });
     },
 
     async transfer(req: Request, res: Response) {
-        const data = req.body as TransferInput;
-        await OperationModel.transfer(req.session.userId!, data);
-
-        res.status(201).json({ compte: await CompteModel.findByIdForUser(data.from_compte_id, req.session.userId!) });
+        res.status(201).json({ compte: await OperationService.transfer(req.session.userId!, req.body as TransferInput) });
     },
 };

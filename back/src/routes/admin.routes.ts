@@ -1,10 +1,12 @@
 import { Router } from 'express';
+import { AdminCompteController } from '../controllers/adminCompte.controller.ts';
 import { ClientController } from '../controllers/client.controller.ts';
 import { StatsController } from '../controllers/stats.controller.ts';
 import { isAdmin } from '../middlewares/auth.middleware.ts';
 import { validate } from '../middlewares/validate.middleware.ts';
 import { clientListQuerySchema, deleteClientSchema, updateClientSchema } from '../validators/client.validator.ts';
-import { idParamSchema } from '../validators/common.validator.ts';
+import { adminCompteListQuerySchema, updateStatutSchema } from '../validators/adminCompte.validator.ts';
+import { idParamSchema, paginationSchema } from '../validators/common.validator.ts';
 
 const router = Router();
 
@@ -109,5 +111,65 @@ router.delete('/clients/:id', validate(idParamSchema, 'params'), validate(delete
  *       403: { description: Réservé aux administrateurs }
  */
 router.get('/stats', StatsController.show);
+
+/**
+ * @openapi
+ * /api/admin/comptes:
+ *   get:
+ *     tags: [Admin - Comptes]
+ *     summary: Tous les comptes bancaires avec leur titulaire (recherche par IBAN ou titulaire, filtre par statut)
+ *     parameters:
+ *       - { in: query, name: search, schema: { type: string } }
+ *       - { in: query, name: statut, schema: { type: string, enum: [actif, bloque] } }
+ *       - { in: query, name: page, schema: { type: integer, default: 1 } }
+ *       - { in: query, name: limit, schema: { type: integer, default: 20, maximum: 100 } }
+ *     responses:
+ *       200: { description: Comptes (avec owner) et pagination }
+ *       401: { description: Non connecté }
+ *       403: { description: Réservé aux administrateurs }
+ */
+router.get('/comptes', validate(adminCompteListQuerySchema, 'query'), AdminCompteController.list);
+
+/**
+ * @openapi
+ * /api/admin/comptes/{id}/transactions:
+ *   get:
+ *     tags: [Admin - Comptes]
+ *     summary: Historique des transactions d'un compte
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: integer } }
+ *       - { in: query, name: page, schema: { type: integer, default: 1 } }
+ *       - { in: query, name: limit, schema: { type: integer, default: 20, maximum: 100 } }
+ *     responses:
+ *       200: { description: Le compte (avec owner), ses transactions et la pagination }
+ *       404: { description: Compte introuvable }
+ */
+router.get(
+    '/comptes/:id/transactions',
+    validate(idParamSchema, 'params'),
+    validate(paginationSchema, 'query'),
+    AdminCompteController.transactions,
+);
+
+/**
+ * @openapi
+ * /api/admin/comptes/{id}/statut:
+ *   patch:
+ *     tags: [Admin - Comptes]
+ *     summary: Bloquer ou débloquer un compte (un compte bloqué ne peut faire aucune opération)
+ *     security: [{ csrf: [] }]
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: integer } }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           example: { statut: bloque }
+ *     responses:
+ *       200: { description: Compte mis à jour }
+ *       400: { description: Statut invalide }
+ *       404: { description: Compte introuvable }
+ */
+router.patch('/comptes/:id/statut', validate(idParamSchema, 'params'), validate(updateStatutSchema), AdminCompteController.setStatut);
 
 export default router;

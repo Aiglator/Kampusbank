@@ -3,7 +3,7 @@ import { AuthController } from '../controllers/auth.controller.ts';
 import { isAuthenticated } from '../middlewares/auth.middleware.ts';
 import { loginLimiter } from '../middlewares/rateLimit.middleware.ts';
 import { validate } from '../middlewares/validate.middleware.ts';
-import { loginSchema, registerSchema } from '../validators/auth.validator.ts';
+import { loginSchema, registerSchema, updateProfileSchema } from '../validators/auth.validator.ts';
 
 const router = Router();
 
@@ -88,5 +88,25 @@ router.post('/logout', isAuthenticated, AuthController.logout);
  *       401: { description: Non connecté }
  */
 router.get('/me', isAuthenticated, AuthController.me);
+
+/**
+ * @openapi
+ * /api/auth/me:
+ *   patch:
+ *     tags: [Auth]
+ *     summary: Modifier ses informations personnelles (champs partiels, ni mot de passe ni rôle)
+ *     security: [{ csrf: [] }]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           example: { phone: '0698765432', city: Marseille, postal_code: '13001' }
+ *     responses:
+ *       200: { description: Profil modifié }
+ *       400: { description: Données invalides }
+ *       401: { description: Non connecté }
+ *       409: { description: Email déjà utilisé }
+ */
+router.patch('/me', isAuthenticated, validate(updateProfileSchema), AuthController.updateMe);
 
 export default router;

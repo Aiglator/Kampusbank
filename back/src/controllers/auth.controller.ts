@@ -3,7 +3,7 @@ import bcrypt from 'bcrypt';
 import { UserModel } from '../models/user.model.ts';
 import { generateToken } from '../middlewares/csrf.middleware.ts';
 import { destroySession, regenerateSession } from '../utils/session.ts';
-import type { LoginInput, RegisterInput } from '../validators/auth.validator.ts';
+import type { LoginInput, RegisterInput, UpdateProfileInput } from '../validators/auth.validator.ts';
 
 const BCRYPT_ROUNDS = 10;
 
@@ -69,6 +69,18 @@ export const AuthController = {
         }
 
         res.json({ user });
+    },
+
+    async updateMe(req: Request, res: Response) {
+        const userId = req.session.userId!;
+        const data = req.body as UpdateProfileInput;
+
+        if (data.email && (await UserModel.emailTakenByOther(data.email, userId))) {
+            res.status(409).json({ message: 'Un compte existe déjà avec cet email', errors: { email: ['Email déjà utilisé'] } });
+            return;
+        }
+
+        res.json({ user: await UserModel.update(userId, data) });
     },
 
     csrfToken(req: Request, res: Response) {

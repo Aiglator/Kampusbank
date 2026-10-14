@@ -37,4 +37,13 @@ export const UserModel = {
     create(data: NewUser): Promise<PublicUser> {
         return prisma.user.create({ data, select: publicFields });
     },
+
+    async emailTakenByOther(email: string, id: number): Promise<boolean> {
+        return (await prisma.user.count({ where: { email, id: { not: id } } })) > 0;
+    },
+
+    // Profil modifié par l'utilisateur lui-même : ni mot de passe ni rôle
+    update(id: number, data: Partial<Omit<NewUser, 'password'>>): Promise<PublicUser> {
+        return prisma.user.update({ where: { id }, data, select: publicFields });
+    },
 };

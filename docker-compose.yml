@@ -1,0 +1,14 @@
+# MongoDB pour le journal d'activité (facultatif) : docker compose up -d
+# Puis dans back/.env : K_BACK_MONGO_URL="mongodb://127.0.0.1:27017/kampusbank"
+services:
+  mongo:
+    image: mongo:7
+    container_name: kampusbank-mongo
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - kampusbank-mongo:/data/db
+
+volumes:
+  kampusbank-mongo:

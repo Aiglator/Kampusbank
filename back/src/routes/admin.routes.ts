@@ -1,12 +1,14 @@
 import { Router } from 'express';
 import { AdminCompteController } from '../controllers/adminCompte.controller.ts';
 import { ClientController } from '../controllers/client.controller.ts';
+import { JournalController } from '../controllers/journal.controller.ts';
 import { StatsController } from '../controllers/stats.controller.ts';
 import { isAdmin } from '../middlewares/auth.middleware.ts';
 import { validate } from '../middlewares/validate.middleware.ts';
 import { clientListQuerySchema, deleteClientSchema, updateClientSchema } from '../validators/client.validator.ts';
 import { adminCompteListQuerySchema, updateStatutSchema } from '../validators/adminCompte.validator.ts';
 import { idParamSchema, paginationSchema } from '../validators/common.validator.ts';
+import { journalQuerySchema } from '../validators/journal.validator.ts';
 
 const router = Router();
 
@@ -171,5 +173,28 @@ router.get(
  *       404: { description: Compte introuvable }
  */
 router.patch('/comptes/:id/statut', validate(idParamSchema, 'params'), validate(updateStatutSchema), AdminCompteController.setStatut);
+
+/**
+ * @openapi
+ * /api/admin/journal:
+ *   get:
+ *     tags: [Admin - Journal]
+ *     summary: Journal d'activité stocké dans MongoDB (connexions, opérations, actions admin), le plus récent d'abord
+ *     description: "enabled : false si MongoDB n'est pas configuré (K_BACK_MONGO_URL) ou injoignable"
+ *     parameters:
+ *       - { in: query, name: type, schema: { type: string, enum: [auth, compte, operation, admin] } }
+ *       - { in: query, name: page, schema: { type: integer, default: 1 } }
+ *       - { in: query, name: limit, schema: { type: integer, default: 20, maximum: 100 } }
+ *     responses:
+ *       200:
+ *         description: Événements et pagination
+ *         content:
+ *           application/json:
+ *             example:
+ *               enabled: true
+ *               entries: [{ at: '2026-10-14T09:12:00.000Z', type: operation.virement, user_id: 2, email: null, admin: false, ip: '::1', details: { amount: '25.00', from: FR76-YBNK-0002-0001-0000-0000-001, to: FR76-YBNK-0003-0002-0000-0000-004 } }]
+ *               pagination: { page: 1, limit: 20, total: 1, pages: 1 }
+ */
+router.get('/journal', validate(journalQuerySchema, 'query'), JournalController.list);
 
 export default router;

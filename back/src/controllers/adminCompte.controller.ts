@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import { AdminCompteService } from '../services/adminCompte.service.ts';
+import { JournalService } from '../services/journal.service.ts';
 import type { AdminCompteListQuery, UpdateStatutInput } from '../validators/adminCompte.validator.ts';
 import type { IdParams, Pagination } from '../validators/common.validator.ts';
 
@@ -15,6 +16,8 @@ export const AdminCompteController = {
 
     async setStatut(req: Request, res: Response) {
         const { id } = req.params as unknown as IdParams;
-        res.json({ compte: await AdminCompteService.setStatut(id, (req.body as UpdateStatutInput).statut) });
+        const compte = await AdminCompteService.setStatut(id, (req.body as UpdateStatutInput).statut);
+        JournalService.log(req, 'admin.compte.statut', { statut: compte.statut, iban: compte.iban, owner: compte.owner.email });
+        res.json({ compte });
     },
 };

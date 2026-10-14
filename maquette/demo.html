@@ -109,6 +109,11 @@
         <p class="say">« Fiche du client et ses comptes, modification de ses informations, blocage d'un compte. La suppression demande de taper SUPPRIMER : impossible de supprimer par erreur. »</p>
         <div class="links"><a class="btn sm btn-ghost" href="admin-client.html?id=3" target="_blank">Fiche de Lucas</a><a class="btn sm btn-ghost" href="admin-modifier.html?id=3" target="_blank">Modifier</a><a class="btn sm btn-ghost" href="admin-comptes.html" target="_blank">Tous les comptes</a><a class="btn sm btn-ghost" href="admin-historique.html?id=4" target="_blank">Historique d'un compte</a></div>
       </li>
+      <li class="step">
+        <h3>Journal d'activité (MongoDB)</h3>
+        <p class="say">« Les données bancaires sont dans MySQL. Chaque connexion, opération ou action admin est aussi écrite dans MongoDB, une base NoSQL adaptée à un flux d'événements sans schéma fixe. On retrouve ici la connexion ratée et le virement faits pendant la démo. »</p>
+        <div class="links"><a class="btn sm btn-ghost" href="admin-journal.html" target="_blank">Ouvrir le journal</a></div>
+      </li>
     </ol>
   </section>
 
@@ -132,7 +137,8 @@
           <tr><td>Admin : modifier un client</td><td><a href="admin-modifier.html">Modifier</a></td></tr>
           <tr><td>Admin : supprimer un client avec confirmation</td><td><a href="admin-client.html">Fiche client → Supprimer</a></td></tr>
           <tr><td>Admin : lister les comptes, bloquer / débloquer</td><td><a href="admin-comptes.html">Comptes</a></td></tr>
-          <tr><td>Admin : historique d'un compte</td><td><a href="admin-historique.html">Historique</a></td></tr>
+          <tr><td>Admin : historique d'un compte</td><td><a href="admin-historique.html?id=4">Historique</a></td></tr>
+          <tr><td>NoSQL (MongoDB) : journal d'activité</td><td><a href="admin-journal.html">Journal</a></td></tr>
         </tbody>
       </table>
     </div>

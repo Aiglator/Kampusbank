@@ -68,7 +68,7 @@ export async function requireUser({ admin = false } = {}) {
         return user;
     } catch (err) {
         if (err.status === 401) {
-            location.replace(admin ? 'admin-connexion.html' : 'index.html?expire');
+            location.replace(admin ? 'admin-connexion.html' : 'connexion.html?expire');
             return new Promise(() => {});
         }
         throw err;

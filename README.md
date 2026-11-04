@@ -141,7 +141,7 @@ En production : `npm run build` puis `npm run prod`. Avec `K_BACK_NODE_ENV=prod`
 | Client | lucas.bernard@mail.fr | Password123 | PEL à 0 € (test de suppression) |
 | Client | emma.petit@mail.fr | Password123 | Compte bloqué (test des opérations refusées) |
 
-Une seule page de connexion suffit (`index.html`) : après `POST /api/auth/login`, le front redirige vers l'espace client ou administrateur selon le rôle renvoyé. `admin-connexion.html` est une entrée dédiée qui refuse les comptes non admin.
+Une seule page de connexion suffit (`connexion.html`) : après `POST /api/auth/login`, le front redirige vers l'espace client ou administrateur selon le rôle renvoyé. `admin-connexion.html` est une entrée dédiée qui refuse les comptes non admin.
 
 ---
 
@@ -268,7 +268,8 @@ Kampusbank/
 │   ├── .env.example
 │   └── package.json
 ├── maquette/                    # interface HTML / CSS / JS servie par Express
-│   ├── index.html               # connexion
+│   ├── index.html               # page d'accueil publique
+│   ├── connexion.html           # connexion
 │   ├── inscription.html, accueil.html, compte.html, virement.html, profil.html
 │   ├── admin-connexion.html, admin.html, admin-client.html, admin-modifier.html,
 │   │   admin-comptes.html, admin-historique.html, admin-journal.html

@@ -1,4 +1,4 @@
-// Connexion client (index.html) et administrateur (admin-connexion.html)
+// Connexion client (connexion.html) et administrateur (admin-connexion.html)
 import { api } from '../api.js';
 import { $, busy, clearFieldErrors, clearMessage, params, showFieldErrors, showMessage } from '../ui.js';
 

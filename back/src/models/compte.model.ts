@@ -20,8 +20,21 @@ export type Compte = ReturnType<typeof serialize>;
 
 const IBAN_MAX_ATTEMPTS = 5;
 
+// Un compte fermé est conservé en base mais n'apparaît plus côté client
+const notClosed = { statut: { not: 'ferme' } } satisfies Prisma.ComptesBancairesWhereInput;
+
 export const CompteModel = {
     async findByUser(userId: number): Promise<Compte[]> {
+        const comptes = await prisma.comptesBancaires.findMany({
+            where: { reference_utilisateur: userId, ...notClosed },
+            select: compteFields,
+            orderBy: { created_at: 'asc' },
+        });
+        return comptes.map(serialize);
+    },
+
+    // Vue administrateur : comptes fermés inclus
+    async findAllByUser(userId: number): Promise<Compte[]> {
         const comptes = await prisma.comptesBancaires.findMany({
             where: { reference_utilisateur: userId },
             select: compteFields,
@@ -30,6 +43,7 @@ export const CompteModel = {
         return comptes.map(serialize);
     },
 
+    // Comptes fermés inclus : leurs opérations restent dans l'historique du client
     async idsByUser(userId: number): Promise<number[]> {
         const comptes = await prisma.comptesBancaires.findMany({
             where: { reference_utilisateur: userId },
@@ -41,7 +55,7 @@ export const CompteModel = {
     // Filtre aussi sur le propriétaire : un client ne voit jamais le compte d'un autre
     async findByIdForUser(id: number, userId: number): Promise<Compte | null> {
         const compte = await prisma.comptesBancaires.findFirst({
-            where: { id, reference_utilisateur: userId },
+            where: { id, reference_utilisateur: userId, ...notClosed },
             select: compteFields,
         });
         return compte && serialize(compte);
@@ -72,11 +86,13 @@ export const CompteModel = {
         }
     },
 
-    // Vérification et suppression en une seule requête : le solde ne peut pas
-    // changer entre les deux (ex. virement reçu au même moment)
-    async deleteIfEmpty(id: number, userId: number): Promise<boolean> {
-        const { count } = await prisma.comptesBancaires.deleteMany({
+    // Vérification et fermeture en une seule requête : le solde ne peut pas
+    // changer entre les deux (ex. virement reçu au même moment).
+    // Le compte reste en base avec son historique.
+    async closeIfEmpty(id: number, userId: number): Promise<boolean> {
+        const { count } = await prisma.comptesBancaires.updateMany({
             where: { id, reference_utilisateur: userId, balance: 0, statut: 'actif' },
+            data: { statut: 'ferme' },
         });
         return count > 0;
     },

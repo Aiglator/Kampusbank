@@ -1,7 +1,7 @@
 import type { StatutCompte } from '../generated/prisma/client.ts';
 import { AdminCompteModel } from '../models/adminCompte.model.ts';
 import { TransactionModel, type Pagination } from '../models/transaction.model.ts';
-import { notFound } from '../utils/httpError.ts';
+import { HttpError, notFound } from '../utils/httpError.ts';
 import type { AdminCompteListQuery } from '../validators/adminCompte.validator.ts';
 
 // Vue administrateur de tous les comptes bancaires
@@ -19,8 +19,10 @@ export const AdminCompteService = {
 
     // Un compte bloqué ne peut plus faire aucune opération (voir OperationService)
     async setStatut(id: number, statut: StatutCompte) {
-        const compte = await AdminCompteModel.setStatut(id, statut);
-        if (!compte) throw notFound('Compte');
-        return compte;
+        const current = await AdminCompteModel.findById(id);
+        if (!current) throw notFound('Compte');
+        if (current.statut === 'ferme') throw new HttpError(409, 'Un compte fermé ne peut plus changer de statut');
+
+        return (await AdminCompteModel.setStatut(id, statut))!;
     },
 };

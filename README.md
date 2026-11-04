@@ -89,6 +89,13 @@ Le seed est réexécutable : il vide les tables puis réinsère 10 utilisateurs 
 - les contraintes `CHECK` (solde jamais négatif, montant minimum de 1 €) ;
 - la mise à jour automatique de `users.updated_at` par MySQL.
 
+**Base déjà créée** avant l'ajout de la suspension : exécuter une fois, depuis `back/`, puis régénérer le client Prisma.
+
+```bash
+npx prisma db execute --file ../prisma/suspension.sql
+npm run db:generate
+```
+
 ### Schéma
 
 ```
@@ -111,7 +118,7 @@ users (1) ──────< (N) comptes_bancaires (1) ──────< (N) 
 | `retrait` | compte débité | `NULL` |
 | `virement` | compte débité | compte crédité |
 
-Pour un compte donné, un virement s'affiche comme **émis** s'il en est l'émetteur et comme **reçu** s'il en est le destinataire (champ `sens` renvoyé par l'API : `credit`, `debit` ou `interne`). La suppression d'un compte (solde à 0) conserve l'historique : la référence au compte supprimé passe à `NULL`.
+Pour un compte donné, un virement s'affiche comme **émis** s'il en est l'émetteur et comme **reçu** s'il en est le destinataire (champ `sens` renvoyé par l'API : `credit`, `debit` ou `interne`). **Rien n'est jamais effacé** : un compte à 0 € passe au statut `ferme` et disparaît de l'espace client, un client passe en `suspended_at` (réversible). Comptes et transactions restent en base.
 
 Collection MongoDB `journal` : `{ at, type, user_id, email, admin, ip, details }`, index sur `at` et `type`.
 
@@ -138,7 +145,7 @@ En production : `npm run build` puis `npm run prod`. Avec `K_BACK_NODE_ENV=prod`
 |---|---|---|---|
 | Admin | admin@kampusbank.fr | Admin1234 | Accès à l'espace administrateur |
 | Client | sophie.martin@mail.fr | Password123 | Compte courant + Livret A |
-| Client | lucas.bernard@mail.fr | Password123 | PEL à 0 € (test de suppression) |
+| Client | lucas.bernard@mail.fr | Password123 | PEL à 0 € (test de fermeture) |
 | Client | emma.petit@mail.fr | Password123 | Compte bloqué (test des opérations refusées) |
 
 Une seule page de connexion suffit (`connexion.html`) : après `POST /api/auth/login`, le front redirige vers l'espace client ou administrateur selon le rôle renvoyé. `admin-connexion.html` est une entrée dédiée qui refuse les comptes non admin.
@@ -157,11 +164,11 @@ requête -> route (validation zod, middlewares auth / admin)
 | Service | Responsabilité |
 |---|---|
 | `auth.service` | Inscription (hachage bcrypt), connexion, profil |
-| `compte.service` | Liste, détail, ouverture (IBAN auto), suppression si solde = 0 |
+| `compte.service` | Liste, détail, ouverture (IBAN auto), fermeture si solde = 0 |
 | `operation.service` | Dépôt, retrait, virements interne et par IBAN |
 | `transaction.service` | Historique du client ou d'un compte |
 | `dashboard.service` | Informations personnelles, comptes, solde total |
-| `client.service` | Admin : clients, recherche, modification, suppression en deux temps |
+| `client.service` | Admin : clients, recherche, modification, suspension en deux temps, réactivation |
 | `adminCompte.service` | Admin : comptes, blocage, historique d'un compte |
 | `stats.service` | Admin : statistiques globales |
 | `journal.service` | Journal d'activité MongoDB (n'interrompt jamais une requête) |
@@ -183,7 +190,8 @@ Les erreurs métier (`HttpError`) sont transformées en réponse JSON `{ message
 | GET | `/api/comptes/:id/transactions`, `/api/transactions` | connecté |
 | POST | `/api/operations/depot`, `/retrait`, `/virement` | connecté |
 | GET | `/api/admin/clients`, `/api/admin/clients/:id` | admin |
-| PATCH / DELETE | `/api/admin/clients/:id` | admin |
+| PATCH | `/api/admin/clients/:id` | admin |
+| POST | `/api/admin/clients/:id/suspendre`, `/reactiver` | admin |
 | GET | `/api/admin/comptes`, `/api/admin/comptes/:id/transactions` | admin |
 | PATCH | `/api/admin/comptes/:id/statut` | admin |
 | GET | `/api/admin/stats`, `/api/admin/journal` | admin |
@@ -204,7 +212,7 @@ Toutes les requêtes `POST`, `PATCH` et `DELETE` doivent envoyer le jeton CSRF d
 
 ### Espace administrateur
 - Statistiques : nombre de clients, nombre de comptes, somme totale des dépôts
-- Clients : liste, recherche par nom, email ou IBAN, fiche avec comptes, modification, suppression avec confirmation (taper « SUPPRIMER »)
+- Clients : liste, recherche par nom, email ou IBAN, fiche avec comptes, modification, suspension avec confirmation (taper « SUSPENDRE ») et réactivation : aucune donnée n'est effacée
 - Comptes : liste avec recherche et filtre, blocage et déblocage, historique d'un compte
 - Journal d'activité (MongoDB)
 
@@ -225,7 +233,7 @@ Toutes les requêtes `POST`, `PATCH` et `DELETE` doivent envoyer le jeton CSRF d
 ### Comptes bancaires
 - IBAN généré automatiquement au format `FR76-YBNK-XXXX-XXXX-XXXX-XXXX-XXX`
 - Plusieurs comptes par client
-- Suppression uniquement si le solde vaut exactement 0 €
+- Fermeture uniquement si le solde vaut exactement 0 € (le compte et son historique sont conservés)
 - Aucune opération possible sur un compte bloqué (ni en émission, ni en réception)
 
 ### Opérations

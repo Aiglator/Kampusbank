@@ -13,12 +13,15 @@ const lastMonths = () => {
 
 export const StatsModel = {
     async global() {
-        const [nbClients, nbComptes, depots, soldes, comptesParType, depotsParMois] = await Promise.all([
-            prisma.user.count({ where: { admin: false } }),
-            prisma.comptesBancaires.count(),
+        const openComptes = { statut: { not: 'ferme' } } as const;
+
+        const [nbClients, nbSuspendus, nbComptes, depots, soldes, comptesParType, depotsParMois] = await Promise.all([
+            prisma.user.count({ where: { admin: false, suspended_at: null } }),
+            prisma.user.count({ where: { admin: false, suspended_at: { not: null } } }),
+            prisma.comptesBancaires.count({ where: openComptes }),
             prisma.transactions.aggregate({ where: { type: 'depot' }, _sum: { amount: true }, _count: true }),
             prisma.comptesBancaires.aggregate({ _sum: { balance: true } }),
-            prisma.comptesBancaires.groupBy({ by: ['type'], _count: true, orderBy: { type: 'asc' } }),
+            prisma.comptesBancaires.groupBy({ by: ['type'], where: openComptes, _count: true, orderBy: { type: 'asc' } }),
             // Prisma ne sait pas grouper par mois : requête SQL préparée
             prisma.$queryRaw<{ month: string; total: string; nb: string }[]>`
                 SELECT DATE_FORMAT(created_at, '%Y-%m') AS month,
@@ -34,8 +37,9 @@ export const StatsModel = {
         const byMonth = new Map(depotsParMois.map((row) => [row.month, row]));
 
         return {
-            nb_clients: nbClients,
-            nb_comptes: nbComptes,
+            nb_clients: nbClients, // clients actifs
+            nb_suspendus: nbSuspendus,
+            nb_comptes: nbComptes, // comptes ouverts
             // Somme de toutes les opérations de dépôt
             total_depots: depots._sum.amount?.toFixed(2) ?? '0.00',
             nb_depots: depots._count,

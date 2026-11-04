@@ -28,6 +28,7 @@ class "UTILISATEUR" as UTILISATEUR {
   birth_date
   password
   admin
+  suspended_at
   created_at
   updated_at
 }

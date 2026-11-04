@@ -13,7 +13,7 @@ import type { DepositInput, TransferInput, WithdrawInput } from '../validators/o
 const explainFailure = async (tx: Tx, id: number, userId: number, amount?: string): Promise<never> => {
     const compte = await OperationModel.findForUser(tx, id, userId);
 
-    if (!compte) throw notFound('Compte');
+    if (!compte || compte.statut === 'ferme') throw notFound('Compte');
     if (compte.statut === 'bloque') throw new HttpError(403, 'Ce compte est bloqué : aucune opération n\'est possible');
     if (amount && compte.balance.lessThan(amount)) {
         throw new HttpError(409, `Solde insuffisant : ${compte.balance.toFixed(2)} € disponibles`);
@@ -50,11 +50,13 @@ export const OperationService = {
                 ? await OperationModel.findForUser(tx, to_compte_id, userId)
                 : await OperationModel.findByIban(tx, to_iban!);
 
-            if (!receiver) throw notFound('Compte destinataire');
+            if (!receiver || receiver.statut === 'ferme') throw notFound('Compte destinataire');
             if (receiver.id === from_compte_id) {
                 throw new HttpError(400, 'Le compte destinataire doit être différent du compte débité');
             }
-            if (receiver.statut === 'bloque') throw new HttpError(403, 'Le compte destinataire est bloqué');
+            if (receiver.statut === 'bloque' || receiver.user.suspended_at) {
+                throw new HttpError(403, 'Le compte destinataire est bloqué');
+            }
 
             if (!(await OperationModel.debit(tx, from_compte_id, userId, amount))) {
                 await explainFailure(tx, from_compte_id, userId, amount);

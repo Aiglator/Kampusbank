@@ -22,6 +22,9 @@ export const AuthService = {
 
         if (!found || !valid) throw new HttpError(401, 'Email ou mot de passe incorrect');
 
+        // Vérifié après le mot de passe : on ne révèle la suspension qu'au titulaire
+        if (found.suspended_at) throw new HttpError(403, 'Ce compte est suspendu, contactez votre conseiller');
+
         const { password: _, ...user } = found;
         return user;
     },

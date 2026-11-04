@@ -93,7 +93,7 @@ try {
             dialog.close();
             try {
                 await api(`/comptes/${id}`, { method: 'DELETE' });
-                setFlash('success', 'Compte fermé.', `${typeLabel(compte.type)} supprimé.`);
+                setFlash('success', 'Compte fermé.', `${typeLabel(compte.type)} clôturé, son historique est conservé.`);
                 location.href = 'accueil.html';
             } catch (err) {
                 showMessage($('#flash'), 'error', 'Fermeture refusée.', err.message);

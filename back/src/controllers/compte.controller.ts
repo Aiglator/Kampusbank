@@ -22,8 +22,8 @@ export const CompteController = {
 
     async remove(req: Request, res: Response) {
         const { id } = req.params as unknown as CompteIdParams;
-        await CompteService.remove(id, req.session.userId!);
-        JournalService.log(req, 'compte.delete', { compte_id: id });
+        await CompteService.close(id, req.session.userId!);
+        JournalService.log(req, 'compte.close', { compte_id: id });
         res.status(204).end();
     },
 };

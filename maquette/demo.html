@@ -106,7 +106,7 @@
       </li>
       <li class="step">
         <h3>Gérer un client</h3>
-        <p class="say">« Fiche du client et ses comptes, modification de ses informations, blocage d'un compte. La suppression demande de taper SUPPRIMER : impossible de supprimer par erreur. »</p>
+        <p class="say">« Fiche du client et ses comptes, modification de ses informations, blocage d'un compte. Une banque conserve ses données : on ne supprime pas un client, on le suspend. Il faut taper SUSPENDRE, et on peut le réactiver à tout moment. »</p>
         <div class="links"><a class="btn sm btn-ghost" href="admin-client.html?id=3" target="_blank">Fiche de Lucas</a><a class="btn sm btn-ghost" href="admin-modifier.html?id=3" target="_blank">Modifier</a><a class="btn sm btn-ghost" href="admin-comptes.html" target="_blank">Tous les comptes</a><a class="btn sm btn-ghost" href="admin-historique.html?id=4" target="_blank">Historique d'un compte</a></div>
       </li>
       <li class="step">
@@ -128,14 +128,14 @@
           <tr><td>Déconnexion</td><td>Bouton en haut à droite de chaque écran</td></tr>
           <tr><td>Tableau de bord : infos personnelles et comptes</td><td><a href="accueil.html">Accueil</a></td></tr>
           <tr><td>Modifier son profil</td><td><a href="profil.html">Profil</a></td></tr>
-          <tr><td>Voir le détail d'un compte, en créer, en supprimer (solde à 0)</td><td><a href="compte.html">Compte</a></td></tr>
+          <tr><td>Voir le détail d'un compte, en créer, le fermer (solde à 0, données conservées)</td><td><a href="compte.html">Compte</a></td></tr>
           <tr><td>Dépôt, retrait, virement entre ses comptes et vers un IBAN</td><td><a href="virement.html">Opération</a></td></tr>
           <tr><td>Historique des transactions</td><td><a href="compte.html#historique">Compte</a></td></tr>
           <tr><td>Admin : connexion</td><td><a href="admin-connexion.html">Connexion admin</a></td></tr>
           <tr><td>Admin : lister et rechercher les clients, statistiques</td><td><a href="admin.html">Clients</a></td></tr>
           <tr><td>Admin : détail d'un client et ses comptes</td><td><a href="admin-client.html">Fiche client</a></td></tr>
           <tr><td>Admin : modifier un client</td><td><a href="admin-modifier.html">Modifier</a></td></tr>
-          <tr><td>Admin : supprimer un client avec confirmation</td><td><a href="admin-client.html">Fiche client → Supprimer</a></td></tr>
+          <tr><td>Admin : suspendre un client avec confirmation (données conservées)</td><td><a href="admin-client.html?id=3">Fiche client → Suspendre</a></td></tr>
           <tr><td>Admin : lister les comptes, bloquer / débloquer</td><td><a href="admin-comptes.html">Comptes</a></td></tr>
           <tr><td>Admin : historique d'un compte</td><td><a href="admin-historique.html?id=4">Historique</a></td></tr>
           <tr><td>NoSQL (MongoDB) : journal d'activité</td><td><a href="admin-journal.html">Journal</a></td></tr>
@@ -151,7 +151,7 @@
       <li>Mot de passe : 8 caractères, 1 majuscule, 1 chiffre (vérifié pendant la saisie).</li>
       <li>Téléphone : 10 chiffres. E-mail au bon format.</li>
       <li>Montants : minimum 1 €, 2 décimales maximum ; retrait plafonné à 1 000 € ; solde suffisant obligatoire.</li>
-      <li>Compte supprimable uniquement à 0,00 € ; compte bloqué = aucune opération.</li>
+      <li>Compte fermé uniquement à 0,00 €, client suspendu et jamais effacé ; compte bloqué = aucune opération.</li>
       <li>Connexion bloquée temporairement après plusieurs essais ratés.</li>
     </ul>
   </section>

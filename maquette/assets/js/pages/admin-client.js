@@ -1,13 +1,14 @@
 import { api, requireUser } from '../api.js';
-import { deleteClient, setStatut, statutPill, toggleButton } from '../admin-shared.js';
+import { reactivateClient, setStatut, statutPill, suspendClient, toggleButton } from '../admin-shared.js';
 import {
-    $, dateLong, esc, initials, money, params, setFlash, setupLogout, showFlash, showLoadError, showMessage, typeLabel,
+    $, dateLong, esc, initials, money, params, setupLogout, showFlash, showLoadError, showMessage, typeLabel,
 } from '../ui.js';
 
 setupLogout();
 showFlash($('#flash'));
 
 const id = Number(params.get('id'));
+let suspended = false;
 
 const compteRow = (c) => `
     <li>
@@ -25,7 +26,12 @@ const load = async () => {
     document.title = `${name} — Administration KampusBank`;
     $('#avatar').textContent = initials(client.firstname, client.lastname);
     $('#nom').textContent = name;
-    $('#since').textContent = `Client depuis le ${dateLong(client.created_at)} · ID ${client.id}`;
+    suspended = Boolean(client.suspended_at);
+    $('#since').textContent = suspended
+        ? `Suspendu depuis le ${dateLong(client.suspended_at)} · ID ${client.id}`
+        : `Client depuis le ${dateLong(client.created_at)} · ID ${client.id}`;
+    $('#suspend').textContent = suspended ? 'Réactiver' : 'Suspendre';
+    $('#suspend').className = `btn ${suspended ? 'btn-primary' : 'btn-danger-soft'}`;
     $('#edit').href = `admin-modifier.html?id=${client.id}`;
     $('#i-email').textContent = client.email;
     $('#i-phone').textContent = client.phone.replace(/(\d{2})(?=\d)/g, '$1 ');
@@ -53,14 +59,19 @@ $('#comptes').addEventListener('click', async (e) => {
     }
 });
 
-$('#delete').addEventListener('click', async () => {
+$('#suspend').addEventListener('click', async () => {
     try {
-        if (await deleteClient(id)) {
-            setFlash('success', 'Client supprimé.', `${$('#nom').textContent} et ses comptes ont été retirés.`);
-            location.href = 'admin.html';
+        if (suspended) {
+            await reactivateClient(id);
+            showMessage($('#flash'), 'success', 'Client réactivé.', 'Il peut de nouveau se connecter.');
+        } else if (await suspendClient(id)) {
+            showMessage($('#flash'), 'neutral', 'Client suspendu.', 'Ses données sont conservées, il ne peut plus se connecter.');
+        } else {
+            return;
         }
+        await load();
     } catch (err) {
-        showMessage($('#flash'), 'error', 'Suppression impossible.', err.message);
+        showMessage($('#flash'), 'error', 'Action impossible.', err.message);
     }
 });
 

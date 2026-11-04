@@ -33,7 +33,7 @@ export const ClientModel = {
         const [rows, total] = await Promise.all([
             prisma.user.findMany({
                 where,
-                select: { ...publicFields, _count: { select: { comptes: true } } },
+                select: { ...publicFields, _count: { select: { comptes: { where: { statut: { not: 'ferme' } } } } } },
                 orderBy: [{ lastname: 'asc' }, { firstname: 'asc' }, { id: 'asc' }],
                 skip: (page - 1) * limit,
                 take: limit,
@@ -59,10 +59,20 @@ export const ClientModel = {
         return prisma.user.update({ where: { id, ...isClient }, data, select: publicFields });
     },
 
-    // Supprime aussi ses comptes (ON DELETE CASCADE) ; les transactions sont
-    // conservées avec la référence au compte passée à NULL
-    async delete(id: number): Promise<boolean> {
-        const { count } = await prisma.user.deleteMany({ where: { id, ...isClient } });
+    // Un client n'est jamais supprimé : ses données, comptes et transactions sont conservés
+    async suspend(id: number): Promise<boolean> {
+        const { count } = await prisma.user.updateMany({
+            where: { id, ...isClient, suspended_at: null },
+            data: { suspended_at: new Date() },
+        });
+        return count > 0;
+    },
+
+    async reactivate(id: number): Promise<boolean> {
+        const { count } = await prisma.user.updateMany({
+            where: { id, ...isClient, suspended_at: { not: null } },
+            data: { suspended_at: null },
+        });
         return count > 0;
     },
 };

@@ -19,7 +19,7 @@ export const ClientService = {
     // Fiche client : ses comptes et son solde total
     async show(id: number) {
         const client = await this.get(id);
-        const [comptes, totalBalance] = await Promise.all([CompteModel.findByUser(id), CompteModel.totalBalanceByUser(id)]);
+        const [comptes, totalBalance] = await Promise.all([CompteModel.findAllByUser(id), CompteModel.totalBalanceByUser(id)]);
         return { client, comptes, totalBalance };
     },
 
@@ -36,20 +36,30 @@ export const ClientService = {
         }
     },
 
-    // Deux temps : sans confirmation, on renvoie (409) ce qui sera supprimé pour que
-    // le front l'affiche dans la fenêtre de confirmation ; avec confirmation, on supprime.
-    async remove(id: number, confirm: boolean | undefined) {
+    // Un client n'est jamais supprimé : ses données sont conservées, il ne peut plus se connecter
+    // et ses comptes ne reçoivent plus de virements. Réversible avec reactivate().
+    // Deux temps : sans confirmation, on renvoie (409) le résumé pour que le front
+    // l'affiche dans la fenêtre de confirmation ; avec confirmation, on suspend.
+    async suspend(id: number, confirm: boolean | undefined) {
         const { client, comptes, totalBalance } = await this.show(id);
+        const nbComptes = comptes.filter((compte) => compte.statut !== 'ferme').length;
+
+        if (client.suspended_at) throw new HttpError(409, 'Ce client est déjà suspendu');
 
         if (confirm !== true) {
-            throw new HttpError(409, `Confirmer la suppression de ${client.firstname} ${client.lastname} et de ses ${comptes.length} compte(s) ?`, {
+            throw new HttpError(409, `Confirmer la suspension de ${client.firstname} ${client.lastname} ?`, {
                 code: 'CONFIRMATION_REQUIRED',
                 client,
-                nb_comptes: comptes.length,
+                nb_comptes: nbComptes,
                 totalBalance,
             });
         }
 
-        if (!(await ClientModel.delete(id))) throw notFound('Client');
+        if (!(await ClientModel.suspend(id))) throw notFound('Client');
+    },
+
+    async reactivate(id: number) {
+        await this.get(id);
+        if (!(await ClientModel.reactivate(id))) throw new HttpError(409, 'Ce client n\'est pas suspendu');
     },
 };

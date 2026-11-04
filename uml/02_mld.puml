@@ -24,6 +24,7 @@ entity "users" as users {
   birth_date : DATE NOT NULL
   password : VARCHAR(255) NOT NULL <<hash>>
   admin : BOOLEAN NOT NULL DEFAULT FALSE
+  suspended_at : TIMESTAMP NULL
   created_at : TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
   updated_at : TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 }
@@ -35,7 +36,7 @@ entity "comptes_bancaires" as comptes {
   iban : VARCHAR(34) NOT NULL <<UNIQUE>>
   type : ENUM('courant','livret_a','pel') NOT NULL
   balance : DECIMAL(15,2) NOT NULL DEFAULT 0.00
-  statut : ENUM('actif','bloque') NOT NULL DEFAULT 'actif'
+  statut : ENUM('actif','bloque','ferme') NOT NULL DEFAULT 'actif'
   created_at : TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 }
 

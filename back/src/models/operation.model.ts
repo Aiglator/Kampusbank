@@ -3,6 +3,8 @@ import type { Prisma } from '../generated/prisma/client.ts';
 
 export type Tx = Prisma.TransactionClient;
 
+const owner = { user: { select: { suspended_at: true } } } satisfies Prisma.ComptesBancairesInclude;
+
 // Accès aux données des opérations ; les règles métier sont dans OperationService.
 // Chaque fonction reçoit le client de transaction pour que l'opération soit atomique.
 export const OperationModel = {
@@ -11,11 +13,11 @@ export const OperationModel = {
     },
 
     findForUser(tx: Tx, id: number, userId: number) {
-        return tx.comptesBancaires.findFirst({ where: { id, reference_utilisateur: userId } });
+        return tx.comptesBancaires.findFirst({ where: { id, reference_utilisateur: userId }, include: owner });
     },
 
     findByIban(tx: Tx, iban: string) {
-        return tx.comptesBancaires.findUnique({ where: { iban } });
+        return tx.comptesBancaires.findUnique({ where: { iban }, include: owner });
     },
 
     // UPDATE conditionnel : vérification et écriture en une seule requête.

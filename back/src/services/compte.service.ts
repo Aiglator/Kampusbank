@@ -19,15 +19,16 @@ export const CompteService = {
         return CompteModel.create(userId, type);
     },
 
-    // Suppression uniquement si le solde vaut exactement 0 € et que le compte est actif
-    async remove(id: number, userId: number): Promise<void> {
-        if (await CompteModel.deleteIfEmpty(id, userId)) return;
+    // Fermeture uniquement si le solde vaut exactement 0 € et que le compte est actif.
+    // Le compte et son historique sont conservés, il disparaît seulement de l'espace client.
+    async close(id: number, userId: number): Promise<void> {
+        if (await CompteModel.closeIfEmpty(id, userId)) return;
 
-        // Rien supprimé : on relit le compte pour donner la bonne raison
+        // Rien fermé : on relit le compte pour donner la bonne raison
         const compte = await this.get(id, userId);
         if (compte.statut === 'bloque') {
             throw new HttpError(403, 'Ce compte est bloqué, contactez votre conseiller');
         }
-        throw new HttpError(409, 'Le compte ne peut être supprimé que si son solde vaut 0 €', { balance: compte.balance });
+        throw new HttpError(409, 'Le compte ne peut être fermé que si son solde vaut 0 €', { balance: compte.balance });
     },
 };

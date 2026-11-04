@@ -24,6 +24,7 @@ enum TypeCompte {
 enum StatutCompte {
   actif
   bloque
+  ferme // clôturé à 0 € : conservé avec son historique, invisible pour le client
 }
 
 enum TypeTransaction {
@@ -46,6 +47,8 @@ model User {
   birth_date  DateTime @db.Date
   password    String   @db.VarChar(255)
   admin       Boolean  @default(false)
+  // Un client n'est jamais supprimé : il est suspendu (NULL = actif)
+  suspended_at DateTime? @db.Timestamp(0)
   created_at  DateTime @default(now()) @db.Timestamp(0)
   // ON UPDATE CURRENT_TIMESTAMP ajouté dans extra.sql (les requêtes passent par mysql2)
   updated_at  DateTime @default(now()) @db.Timestamp(0)

@@ -13,10 +13,10 @@ export const updateClientSchema = registerSchema
     .partial()
     .refine((data) => Object.keys(data).length > 0, 'Aucun champ à modifier');
 
-export const deleteClientSchema = z.object({
+export const suspendClientSchema = z.object({
     confirm: z.boolean().optional(),
 });
 
 export type ClientListQuery = z.infer<typeof clientListQuerySchema>;
 export type UpdateClientInput = z.infer<typeof updateClientSchema>;
-export type DeleteClientInput = z.infer<typeof deleteClientSchema>;
+export type SuspendClientInput = z.infer<typeof suspendClientSchema>;

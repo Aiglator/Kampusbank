@@ -5,7 +5,7 @@ import { JournalController } from '../controllers/journal.controller.ts';
 import { StatsController } from '../controllers/stats.controller.ts';
 import { isAdmin } from '../middlewares/auth.middleware.ts';
 import { validate } from '../middlewares/validate.middleware.ts';
-import { clientListQuerySchema, deleteClientSchema, updateClientSchema } from '../validators/client.validator.ts';
+import { clientListQuerySchema, suspendClientSchema, updateClientSchema } from '../validators/client.validator.ts';
 import { adminCompteListQuerySchema, updateStatutSchema } from '../validators/adminCompte.validator.ts';
 import { idParamSchema, paginationSchema } from '../validators/common.validator.ts';
 import { journalQuerySchema } from '../validators/journal.validator.ts';
@@ -67,27 +67,46 @@ router.get('/clients', validate(clientListQuerySchema, 'query'), ClientControlle
  *       400: { description: Données invalides }
  *       404: { description: Client introuvable }
  *       409: { description: Email déjà utilisé }
- *   delete:
- *     tags: [Admin - Clients]
- *     summary: Supprimer un client et ses comptes (en deux temps)
- *     description: Sans { confirm true }, renvoie 409 CONFIRMATION_REQUIRED avec le client, son nombre de comptes et son solde total. Avec { confirm true }, supprime.
- *     security: [{ csrf: [] }]
- *     requestBody:
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               confirm: { type: boolean }
- *           example: { confirm: true }
- *     responses:
- *       204: { description: Client supprimé }
- *       404: { description: Client introuvable }
- *       409: { description: Confirmation requise }
  */
 router.get('/clients/:id', validate(idParamSchema, 'params'), ClientController.show);
 router.patch('/clients/:id', validate(idParamSchema, 'params'), validate(updateClientSchema), ClientController.update);
-router.delete('/clients/:id', validate(idParamSchema, 'params'), validate(deleteClientSchema), ClientController.remove);
+
+/**
+ * @openapi
+ * /api/admin/clients/{id}/suspendre:
+ *   post:
+ *     tags: [Admin - Clients]
+ *     summary: Suspendre un client (en deux temps). Aucune donnée n'est supprimée
+ *     description: Sans { confirm true }, renvoie 409 CONFIRMATION_REQUIRED avec le client, son nombre de comptes et son solde total. Avec { confirm true }, suspend. Le client ne peut plus se connecter, ses sessions sont coupées et ses comptes ne reçoivent plus de virements.
+ *     security: [{ csrf: [] }]
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: integer } }
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           example: { confirm: true }
+ *     responses:
+ *       204: { description: Client suspendu }
+ *       404: { description: Client introuvable }
+ *       409: { description: Confirmation requise ou client déjà suspendu }
+ */
+router.post('/clients/:id/suspendre', validate(idParamSchema, 'params'), validate(suspendClientSchema), ClientController.suspend);
+
+/**
+ * @openapi
+ * /api/admin/clients/{id}/reactiver:
+ *   post:
+ *     tags: [Admin - Clients]
+ *     summary: Réactiver un client suspendu
+ *     security: [{ csrf: [] }]
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: integer } }
+ *     responses:
+ *       204: { description: Client réactivé }
+ *       404: { description: Client introuvable }
+ *       409: { description: Client non suspendu }
+ */
+router.post('/clients/:id/reactiver', validate(idParamSchema, 'params'), ClientController.reactivate);
 
 /**
  * @openapi

@@ -60,10 +60,10 @@ router.post('/', validate(createCompteSchema), CompteController.create);
  *       404: { description: Compte introuvable ou appartenant à un autre client }
  *   delete:
  *     tags: [Comptes]
- *     summary: Supprimer un compte (uniquement si solde = 0 € et compte actif)
+ *     summary: Fermer un compte (uniquement si solde = 0 € et compte actif). Il est conservé en base avec son historique
  *     security: [{ csrf: [] }]
  *     responses:
- *       204: { description: Compte supprimé }
+ *       204: { description: Compte fermé }
  *       401: { description: Non connecté }
  *       403: { description: Compte bloqué }
  *       404: { description: Compte introuvable }

@@ -36,6 +36,7 @@ form.addEventListener('submit', (e) => {
         } catch (err) {
             if (err.status === 429) showMessage(msg, 'warn', 'Trop de tentatives.', 'Connexion bloquée 15 minutes par sécurité.');
             else if (err.status === 400) showFieldErrors(form, err.errors);
+            else if (err.status === 403) showMessage(msg, 'neutral', 'Compte suspendu.', 'Contactez votre conseiller.');
             else showMessage(msg, 'error', err.status === 401 ? 'Identifiants incorrects.' : 'Erreur.', err.status === 401 ? 'Vérifiez votre e-mail et votre mot de passe.' : err.message);
         }
     });

@@ -13,12 +13,13 @@ export const publicFields = {
     city: true,
     birth_date: true,
     admin: true,
+    suspended_at: true,
     created_at: true,
 } satisfies Prisma.UserSelect;
 
 export type PublicUser = Prisma.UserGetPayload<{ select: typeof publicFields }>;
 
-export type NewUser = Omit<Prisma.UserCreateInput, 'admin' | 'comptes' | 'created_at' | 'updated_at'>;
+export type NewUser = Omit<Prisma.UserCreateInput, 'admin' | 'suspended_at' | 'comptes' | 'created_at' | 'updated_at'>;
 
 export const UserModel = {
     findById(id: number): Promise<PublicUser | null> {
@@ -28,6 +29,11 @@ export const UserModel = {
     // Seule méthode qui renvoie le hash, réservée à la connexion
     findByEmailWithPassword(email: string) {
         return prisma.user.findUnique({ where: { email }, select: { ...publicFields, password: true } });
+    },
+
+    // Vérifié à chaque requête : une suspension coupe aussi les sessions déjà ouvertes
+    async isActive(id: number): Promise<boolean> {
+        return (await prisma.user.count({ where: { id, suspended_at: null } })) > 0;
     },
 
     async emailExists(email: string): Promise<boolean> {

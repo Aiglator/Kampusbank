@@ -10,12 +10,15 @@ const LABELS = {
     'auth.logout': 'Déconnexion',
     'auth.profile_update': 'Profil modifié',
     'compte.create': 'Compte ouvert',
-    'compte.delete': 'Compte fermé',
+    'compte.close': 'Compte fermé',
+    'compte.delete': 'Compte fermé', // anciens événements
     'operation.depot': 'Dépôt',
     'operation.retrait': 'Retrait',
     'operation.virement': 'Virement',
     'admin.client.update': 'Client modifié',
-    'admin.client.delete': 'Client supprimé',
+    'admin.client.suspend': 'Client suspendu',
+    'admin.client.reactivate': 'Client réactivé',
+    'admin.client.delete': 'Client supprimé', // anciens événements
     'admin.compte.statut': 'Statut de compte',
 };
 

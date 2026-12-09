@@ -1,0 +1,8 @@
+**/node_modules
+back/dist
+back/.env
+back/src/generated
+.git
+.kilo
+uml
+*.log

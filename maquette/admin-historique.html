@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Historique du compte — Administration KampusBank</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <nav aria-label="Navigation administrateur">
+    <a class="brand" href="admin.html"><img src="assets/logo.svg" alt="">KampusBank <span class="badge-admin">Admin</span></a>
+    <div class="tabs-wrap"><div class="tabs">
+      <a href="admin.html">Clients</a>
+      <a href="admin-comptes.html" aria-current="page">Comptes</a>
+      <a href="admin-journal.html">Journal</a>
+    </div></div>
+    <button class="icon-btn" type="button" data-logout="admin-connexion.html" aria-label="Se déconnecter"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/></svg></button>
+  </nav>
+</header>
+<main class="page">
+  <a class="back" href="admin-comptes.html" id="back">← Tous les comptes</a>
+  <section class="card" aria-labelledby="ct" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px;">
+    <div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;"><h1 id="ct" style="font-size: 24px;">Chargement…</h1><span id="statut"></span></div>
+      <span class="mono muted" id="iban" style="overflow-wrap: anywhere;"></span>
+      <span class="stat" id="balance"></span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; flex: 0 1 360px;">
+      <div class="msg success" style="flex-direction: column; gap: 0;"><span>Entrées</span><strong class="pos" style="font-size: 20px;" id="in"></strong></div>
+      <div class="msg neutral" style="flex-direction: column; gap: 0;"><span>Sorties</span><strong style="font-size: 20px;" id="out"></strong></div>
+    </div>
+  </section>
+  <section class="card flush" aria-labelledby="ht">
+    <div class="card-head">
+      <h2 id="ht">Transactions <span class="muted" style="font-weight: 500;" id="count"></span></h2>
+      <div class="segmented" role="group" aria-label="Filtrer par type">
+        <button type="button" aria-pressed="true" data-f="all">Tout</button>
+        <button type="button" aria-pressed="false" data-f="depot">Dépôts</button>
+        <button type="button" aria-pressed="false" data-f="retrait">Retraits</button>
+        <button type="button" aria-pressed="false" data-f="emis">Virements émis</button>
+        <button type="button" aria-pressed="false" data-f="recu">Virements reçus</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Date</th><th scope="col">Libellé</th><th scope="col">Type</th><th scope="col">Contrepartie</th><th scope="col">Montant</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="no-tx" hidden><strong>Aucune transaction</strong>Rien pour ce filtre.</p>
+  </section>
+</main>
+<script type="module" src="assets/js/pages/admin-historique.js"></script>
+</body>
+</html>

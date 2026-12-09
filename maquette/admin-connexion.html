@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion administrateur — KampusBank</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="admin">
+<div class="auth dark">
+  <span class="brand"><img src="assets/logo.svg" alt="" style="background: #fff; border-radius: 8px;">KampusBank <span class="badge-admin">Admin</span></span>
+  <main>
+    <h1>Espace administrateur</h1>
+    <p class="lead">Accès réservé au personnel KampusBank.</p>
+    <form class="card form" id="login" novalidate>
+      <div id="msg" hidden></div>
+      <div class="field"><label for="email">E-mail professionnel</label><input class="input" id="email" name="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="password">Mot de passe</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-dark lg" type="submit">Accéder à l'administration</button>
+    </form>
+    <p class="foot">Connexions limitées : 10 essais par quart d'heure</p>
+    <p class="foot"><a href="connexion.html">← Espace client</a></p>
+  </main>
+</div>
+<script type="module" src="assets/js/pages/connexion.js"></script>
+</body>
+</html>

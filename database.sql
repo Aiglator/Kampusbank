@@ -31,6 +31,7 @@ CREATE TABLE `users` (
     `birth_date` DATE NOT NULL,
     `password` VARCHAR(255) NOT NULL,
     `admin` BOOLEAN NOT NULL DEFAULT false,
+    `suspended_at` TIMESTAMP(0) NULL,
     `created_at` TIMESTAMP(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0),
     `updated_at` TIMESTAMP(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0),
 
@@ -45,7 +46,7 @@ CREATE TABLE `comptes_bancaires` (
     `iban` VARCHAR(34) NOT NULL,
     `type` ENUM('courant', 'livret_a', 'pel') NOT NULL,
     `balance` DECIMAL(15, 2) NOT NULL DEFAULT 0,
-    `statut` ENUM('actif', 'bloque') NOT NULL DEFAULT 'actif',
+    `statut` ENUM('actif', 'bloque', 'ferme') NOT NULL DEFAULT 'actif',
     `created_at` TIMESTAMP(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0),
 
     UNIQUE INDEX `comptes_bancaires_iban_key`(`iban`),

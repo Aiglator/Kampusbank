@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profil — KampusBank</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <nav aria-label="Navigation principale">
+    <a class="brand" href="accueil.html"><img src="assets/logo.svg" alt="">KampusBank</a>
+    <div class="tabs-wrap"><div class="tabs">
+      <a href="accueil.html">Accueil</a>
+      <a href="compte.html">Comptes</a>
+      <a href="virement.html">Virements</a>
+      <a href="compte.html#historique">Historique</a>
+    </div></div>
+    <div class="top-actions">
+      <a class="avatar" href="profil.html" aria-label="Mon profil" aria-current="page" id="avatar"></a>
+      <button class="icon-btn" type="button" data-logout aria-label="Se déconnecter"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/></svg></button>
+    </div>
+  </nav>
+</header>
+<main class="page narrow">
+  <h1 class="page-title">Mon profil</h1>
+  <form class="card form" id="profile" novalidate>
+    <div id="msg" hidden></div>
+    <div class="fields">
+      <div class="field"><label for="firstname">Prénom</label><input class="input" id="firstname" name="firstname" autocomplete="given-name"></div>
+      <div class="field"><label for="lastname">Nom</label><input class="input" id="lastname" name="lastname" autocomplete="family-name"></div>
+      <div class="field full"><label for="email">E-mail</label><input class="input" id="email" name="email" type="email" autocomplete="email"></div>
+      <div class="field"><label for="phone">Téléphone</label><input class="input" id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel"></div>
+      <div class="field"><label for="birth_date">Date de naissance</label><input class="input" id="birth_date" name="birth_date" type="date" autocomplete="bday"></div>
+      <div class="field full"><label for="address">Adresse</label><input class="input" id="address" name="address" autocomplete="address-line1"></div>
+      <div class="field"><label for="postal_code">Code postal</label><input class="input" id="postal_code" name="postal_code" inputmode="numeric" autocomplete="postal-code"></div>
+      <div class="field"><label for="city">Ville</label><input class="input" id="city" name="city" autocomplete="address-level2"></div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px;">
+      <a class="btn btn-ghost" href="accueil.html">Annuler</a>
+      <button class="btn btn-primary" type="submit">Enregistrer</button>
+    </div>
+  </form>
+</main>
+<script type="module" src="assets/js/pages/profil.js"></script>
+</body>
+</html>

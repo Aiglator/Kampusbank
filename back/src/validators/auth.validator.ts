@@ -25,5 +25,12 @@ export const loginSchema = z.object({
     password: z.string().min(1, 'Mot de passe requis'),
 });
 
+// Modification de son profil : mêmes règles qu'à l'inscription, champs partiels, sans mot de passe
+export const updateProfileSchema = registerSchema
+    .omit({ password: true })
+    .partial()
+    .refine((data) => Object.keys(data).length > 0, 'Aucun champ à modifier');
+
 export type RegisterInput = z.infer<typeof registerSchema>;
+export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;

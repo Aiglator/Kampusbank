@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche client — Administration KampusBank</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <nav aria-label="Navigation administrateur">
+    <a class="brand" href="admin.html"><img src="assets/logo.svg" alt="">KampusBank <span class="badge-admin">Admin</span></a>
+    <div class="tabs-wrap"><div class="tabs">
+      <a href="admin.html" aria-current="page">Clients</a>
+      <a href="admin-comptes.html">Comptes</a>
+      <a href="admin-journal.html">Journal</a>
+    </div></div>
+    <button class="icon-btn" type="button" data-logout="admin-connexion.html" aria-label="Se déconnecter"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/></svg></button>
+  </nav>
+</header>
+<main class="page">
+  <a class="back" href="admin.html">← Tous les clients</a>
+  <div id="flash" hidden></div>
+  <section class="card" aria-labelledby="nom" style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px;">
+    <span class="avatar lg" id="avatar" aria-hidden="true"></span>
+    <div style="flex: 1 1 260px;">
+      <h1 id="nom" class="page-title">Chargement…</h1>
+      <p class="muted" id="since"></p>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+      <a class="btn btn-dark" id="edit" href="admin-modifier.html">Modifier</a>
+      <button class="btn btn-danger-soft" type="button" id="suspend">Suspendre</button>
+    </div>
+  </section>
+  <div class="row">
+    <section class="card side" aria-labelledby="infos" style="gap: 14px;">
+      <h2 id="infos" style="font-size: 18px;">Informations</h2>
+      <dl style="margin: 0; display: flex; flex-direction: column; gap: 14px;">
+        <div><dt class="hint">E-mail</dt><dd style="margin: 0; overflow-wrap: anywhere;" id="i-email"></dd></div>
+        <div><dt class="hint">Téléphone</dt><dd style="margin: 0;" id="i-phone"></dd></div>
+        <div><dt class="hint">Adresse postale</dt><dd style="margin: 0;" id="i-address"></dd></div>
+        <div><dt class="hint">Date de naissance</dt><dd style="margin: 0;" id="i-birth"></dd></div>
+      </dl>
+    </section>
+    <section class="card flush grow" aria-labelledby="cpts">
+      <div class="card-head"><h2 id="cpts">Comptes</h2><span class="muted">Total <strong style="color: var(--ink);" id="total"></strong></span></div>
+      <ul class="list" id="comptes"><li class="loading">Chargement…</li></ul>
+    </section>
+  </div>
+</main>
+<script type="module" src="assets/js/pages/admin-client.js"></script>
+</body>
+</html>

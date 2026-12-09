@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal d'activité — Administration KampusBank</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <nav aria-label="Navigation administrateur">
+    <a class="brand" href="admin.html"><img src="assets/logo.svg" alt="">KampusBank <span class="badge-admin">Admin</span></a>
+    <div class="tabs-wrap"><div class="tabs">
+      <a href="admin.html">Clients</a>
+      <a href="admin-comptes.html">Comptes</a>
+      <a href="admin-journal.html" aria-current="page">Journal</a>
+    </div></div>
+    <button class="icon-btn" type="button" data-logout="admin-connexion.html" aria-label="Se déconnecter"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/></svg></button>
+  </nav>
+</header>
+<main class="page">
+  <div>
+    <h1 class="page-title">Journal d'activité</h1>
+    <p class="muted">Connexions, opérations et actions d'administration, enregistrées dans MongoDB.</p>
+  </div>
+  <div id="flash" hidden></div>
+  <section class="card flush" aria-labelledby="liste">
+    <div class="card-head">
+      <h2 id="liste"><span id="count">—</span> événements</h2>
+      <div class="segmented" role="group" aria-label="Filtrer par catégorie">
+        <button type="button" aria-pressed="true" data-type="">Tout</button>
+        <button type="button" aria-pressed="false" data-type="auth">Connexions</button>
+        <button type="button" aria-pressed="false" data-type="operation">Opérations</button>
+        <button type="button" aria-pressed="false" data-type="compte">Comptes</button>
+        <button type="button" aria-pressed="false" data-type="admin">Admin</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Date</th><th scope="col">Événement</th><th scope="col">Utilisateur</th><th scope="col">Détails</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="empty" hidden><strong>Aucun événement</strong>Rien n'a encore été enregistré pour ce filtre.</p>
+    <div style="display: flex; justify-content: center; padding: 8px 24px 16px;"><button class="btn sm btn-ghost" type="button" id="more" hidden>Voir plus</button></div>
+  </section>
+</main>
+<script type="module" src="assets/js/pages/admin-journal.js"></script>
+</body>
+</html>

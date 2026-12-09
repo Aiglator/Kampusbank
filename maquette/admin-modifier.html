@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modifier un client — Administration KampusBank</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <nav aria-label="Navigation administrateur">
+    <a class="brand" href="admin.html"><img src="assets/logo.svg" alt="">KampusBank <span class="badge-admin">Admin</span></a>
+    <div class="tabs-wrap"><div class="tabs">
+      <a href="admin.html" aria-current="page">Clients</a>
+      <a href="admin-comptes.html">Comptes</a>
+      <a href="admin-journal.html">Journal</a>
+    </div></div>
+    <button class="icon-btn" type="button" data-logout="admin-connexion.html" aria-label="Se déconnecter"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/></svg></button>
+  </nav>
+</header>
+<main class="page narrow">
+  <a class="back" href="admin.html" id="back">← Fiche client</a>
+  <h1 class="page-title" id="title">Modifier le client</h1>
+  <form class="card form" id="profile" novalidate>
+    <div id="msg" hidden></div>
+    <div class="fields">
+      <div class="field"><label for="firstname">Prénom</label><input class="input" id="firstname" name="firstname"></div>
+      <div class="field"><label for="lastname">Nom</label><input class="input" id="lastname" name="lastname"></div>
+      <div class="field full"><label for="email">E-mail</label><input class="input" id="email" name="email" type="email"></div>
+      <div class="field"><label for="phone">Téléphone</label><input class="input" id="phone" name="phone" type="tel" inputmode="numeric"></div>
+      <div class="field"><label for="birth_date">Date de naissance</label><input class="input" id="birth_date" name="birth_date" type="date"></div>
+      <div class="field full"><label for="address">Adresse</label><input class="input" id="address" name="address"></div>
+      <div class="field"><label for="postal_code">Code postal</label><input class="input" id="postal_code" name="postal_code" inputmode="numeric"></div>
+      <div class="field"><label for="city">Ville</label><input class="input" id="city" name="city"></div>
+    </div>
+    <p class="hint">Le mot de passe et le rôle ne sont pas modifiables par l'administration.</p>
+    <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px;">
+      <a class="btn btn-ghost" href="admin.html" id="cancel">Annuler</a>
+      <button class="btn btn-primary" type="submit">Enregistrer</button>
+    </div>
+  </form>
+</main>
+<script type="module" src="assets/js/pages/admin-modifier.js"></script>
+</body>
+</html>

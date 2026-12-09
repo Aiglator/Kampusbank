@@ -19,7 +19,7 @@
 
 import 'dotenv/config';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
-import { PrismaClient } from './generated/client';
+import { PrismaClient } from '../src/generated/prisma/client.ts';
 
 const databaseUrl = process.env.K_BACK_DATABASE_URL;
 if (!databaseUrl) throw new Error('K_BACK_DATABASE_URL manquant dans .env');

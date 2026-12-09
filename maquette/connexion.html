@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion — KampusBank</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="auth">
+  <a class="brand" href="index.html"><img src="assets/logo.svg" alt="">KampusBank</a>
+  <main>
+    <h1>Bon retour.</h1>
+    <form class="card form" id="login" novalidate>
+      <div id="msg" hidden></div>
+      <div class="field"><label for="email">E-mail</label><input class="input" id="email" name="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="password">Mot de passe</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-primary lg" type="submit">Se connecter</button>
+    </form>
+    <p class="foot">Pas encore client ? <a href="inscription.html">Ouvrir un compte</a></p>
+    <p class="foot"><a href="admin-connexion.html">Accès administrateur</a></p>
+  </main>
+</div>
+<script type="module" src="assets/js/pages/connexion.js"></script>
+</body>
+</html>

@@ -70,16 +70,13 @@ Toutes les commandes Prisma se lancent depuis `back/`.
 ```bash
 cd back
 
-# 1. Générer la migration initiale sans l'appliquer
-npx prisma migrate dev --name init --create-only
-
-# 2. Coller le contenu de prisma/extra.sql à la fin de
-#    prisma/migrations/<date>_init/migration.sql
-
-# 3. Créer la base, les tables et les contraintes
+# 1. Créer la base et les tables (migrations de back/prisma/migrations)
 npm run db:migrate
 
-# 4. Insérer les données de test (seed Prisma : back/prisma/seed.ts)
+# 2. Contraintes CHECK et ON UPDATE que Prisma ne génère pas
+npx prisma db execute --file ../prisma/extra.sql
+
+# 3. Insérer les données de test (seed Prisma : back/prisma/seed.ts)
 npm run db:seed
 ```
 
@@ -260,7 +257,10 @@ Chaque opération s'exécute dans une transaction Prisma : le solde est modifié
 ```
 Kampusbank/
 ├── back/                        # API Express
-│   ├── prisma/seed.ts           # données de test (seed Prisma)
+│   ├── prisma/
+│   │   ├── schema.prisma        # schéma de la base (client généré dans src/generated/)
+│   │   ├── migrations/          # migrations Prisma (init, suspension)
+│   │   └── seed.ts              # données de test (seed Prisma)
 │   ├── src/
 │   │   ├── config/              # env, prisma (MySQL), mongo, session
 │   │   ├── middlewares/         # auth, admin, csrf, rate limit, validation, erreurs
@@ -287,8 +287,8 @@ Kampusbank/
 │       ├── logo.svg
 │       └── js/                  # api.js (fetch + CSRF), ui.js, pages/*.js
 ├── prisma/
-│   ├── schema.prisma            # schéma de la base
-│   ├── extra.sql                # CHECK + ON UPDATE à ajouter à la migration initiale
+│   ├── extra.sql                # CHECK + ON UPDATE (Prisma ne sait pas les générer)
+│   ├── suspension.sql           # mise à jour d'une base créée avant la suspension
 │   └── seed.sql                 # données de test en SQL pur
 ├── uml/                         # MCD, MLD, cas d'utilisation, classes (.puml + .png)
 ├── database.sql                 # script de création des tables (autonome)

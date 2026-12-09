@@ -6,7 +6,8 @@
 
 generator client {
   provider = "prisma-client"
-  output   = "./generated"
+  // Importé par back/src (../generated/prisma/client.ts) ; dossier ignoré par git
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
